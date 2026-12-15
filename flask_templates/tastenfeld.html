@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tastenfeld - 24h Schwimmen</title>
+  <!-- Tastenfeld-Integration: eigenes Layout aus dem 2027-Projekt -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='tastenfeld.css') }}">
+</head>
+<body>
+  <div class="tastenfeld">
+    <form id="tastenfeldForm" autocomplete="off">
+      <p class="ergebnis" id="ergebnis"></p>
+      <input readonly class="eingabefeld" type="number" id="person"
+             inputmode="numeric" min="1" max="999" placeholder="................" required>
+
+      <button type="button" class="löschen" onclick="löschen()">X</button>
+      <br>
+
+      <button type="button" onclick="taste('1')" class="zahl">1</button>
+      <button type="button" onclick="taste('2')" class="zahl">2</button>
+      <button type="button" onclick="taste('3')" class="zahl">3</button>
+      <br>
+      <button type="button" onclick="taste('4')" class="zahl">4</button>
+      <button type="button" onclick="taste('5')" class="zahl">5</button>
+      <button type="button" onclick="taste('6')" class="zahl">6</button>
+      <br>
+      <button type="button" onclick="taste('7')" class="zahl">7</button>
+      <button type="button" onclick="taste('8')" class="zahl">8</button>
+      <button type="button" onclick="taste('9')" class="zahl">9</button>
+      <br>
+      <button type="submit" class="zahl">!</button>
+      <button type="button" onclick="taste('0')" class="zahl">0</button>
+      <button type="button" onclick="zeigeBahnen()" class="zahl">?</button>
+    </form>
+  </div>
+
+  <!-- Tastenfeld-Integration: Bahn wird aus der aktuellen Client-ID übernommen -->
+  <input type="hidden" id="bahn" value="{{ clientID }}">
+  <script src="{{ url_for('static', filename='tastenfeld.js') }}"></script>
+</body>
+</html>

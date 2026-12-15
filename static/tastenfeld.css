@@ -1,0 +1,48 @@
+/* Tastenfeld-Integration: Layout aus dem 2027-Projekt */
+.zahl {
+  font-size: 25vw;
+  line-height: 0.7;
+  margin: 0;
+  padding: 0;
+  color: black;
+  background: transparent;
+  border: none;
+}
+
+.tastenfeld {
+  text-align: center;
+  margin-top: auto;
+}
+
+.eingabefeld {
+  font-size: 15vw;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  border: none;
+}
+
+.eingabefeld::-webkit-inner-spin-button,
+.eingabefeld::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+body {
+  min-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  font-family: sans-serif;
+}
+
+.ergebnis {
+  font-size: 200%;
+  text-align: center;
+  margin-top: auto;
+}
+
+.löschen {
+  font-size: 15vw;
+  background: transparent;
+  border: none;
+  color: black;
+}

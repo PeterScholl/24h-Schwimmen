@@ -366,6 +366,17 @@ def index_v2():
     }
     return render_template("index_v2.html", **params)
 
+# Tastenfeld-Integration: eigene Eingabeseite aus dem 2027-Projekt
+@app.route("/tastenfeld")
+def tastenfeld():
+    params = {
+        'user_role': session.get('user_role',""),
+        'userrealname': session.get('realname',"Unbekannt"),
+        'username': session.get('user',"unknown"),
+        'clientID': session.get('clientID',"--")
+    }
+    return render_template("tastenfeld.html", **params)
+
 @app.route("/main.js")
 def send_mainjs():
     params = {

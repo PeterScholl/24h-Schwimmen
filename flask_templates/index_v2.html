@@ -120,12 +120,18 @@
     </form>
     {% endif %}
 
+    <!-- Tastenfeld-Integration: Link zur eigenen Nummern-Eingabe -->
+    <form action="/tastenfeld" method="get" style="margin-left: auto">
+      <button type="submit" title="Tastenfeld"
+        style="font-size: 30px; color: inherit; background: none; border: none; cursor: pointer">⌨️</button>
+    </form>
+
     <!-- Zentrierter Text -->
     <div style="position: absolute; left: 50%; transform: translateX(-50%)">&copy; 2025 Schwimmen 24h. Alle Rechte
       vorbehalten.</div>
 
     <!-- Logout -->
-    <form action="/logout" method="post" style="margin-left: auto">
+    <form action="/logout" method="post" style="margin-left: 10px">
       <button type="submit" title="Logout"
         style="font-size: 30px; color: inherit; background: none; border: none; cursor: pointer"><i
           class="fa-solid fa-right-from-bracket"></i>
