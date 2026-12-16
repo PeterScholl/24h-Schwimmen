@@ -1,265 +1,265 @@
-body {
+body { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
   font-family: sans-serif; /* Standard Schriftart */
   margin: 0; /* Entfernt Standard-Margin */
   background-color: #f0f5f9; /* Heller Hintergrund */
   color: #333; /* Dunkler Text für guten Kontrast */
-}
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Header */
-header {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
+header { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  width: 100%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+  display: flex; /* Legt die Layoutart des Elements fest. */
+  flex-direction: column; /* Bestimmt die Ausrichtung der Flex-Elemente. */
+  align-items: stretch; /* Richtet die Elemente quer zur Hauptachse aus. */
   background-color: #2962ff; /* Primärblau */
-  color: #ffffff;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-  font-size: 28px;
-}
+  color: #ffffff; /* Bestimmt die Textfarbe. */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4); /* Fügt einen Schatten hinzu. */
+  font-size: 28px; /* Bestimmt die Schriftgröße. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Info-Bar */
-#infoBar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #2b4a7d;
-  padding: 5px 10px;
-  font-size: 14px;
-  color: white;
-  position: relative;
-  width: 100%;
+#infoBar { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  display: flex; /* Legt die Layoutart des Elements fest. */
+  justify-content: space-between; /* Verteilt die Elemente entlang der Hauptachse. */
+  align-items: center; /* Richtet die Elemente quer zur Hauptachse aus. */
+  background: #2b4a7d; /* Bestimmt den Hintergrund des Elements. */
+  padding: 5px 10px; /* Legt den inneren Abstand des Elements fest. */
+  font-size: 14px; /* Bestimmt die Schriftgröße. */
+  color: white; /* Bestimmt die Textfarbe. */
+  position: relative; /* Bestimmt die Positionierungsart des Elements. */
+  width: 100%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
   box-sizing: border-box; /* Damit die größe Inklusive Padding gerechnet wird */
   z-index: 900; /* Damit es immer oben ist */
-}
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Header-Inhalt */
-#header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: relative;
+#header { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  display: flex; /* Legt die Layoutart des Elements fest. */
+  justify-content: space-between; /* Verteilt die Elemente entlang der Hauptachse. */
+  align-items: center; /* Richtet die Elemente quer zur Hauptachse aus. */
+  position: relative; /* Bestimmt die Positionierungsart des Elements. */
   background-color: #2962ff; /* Primärblau */
-  color: #ffffff;
-  padding: 20px 20px;
-  font-size: 28px;
-  box-sizing: border-box;
-}
+  color: #ffffff; /* Bestimmt die Textfarbe. */
+  padding: 20px 20px; /* Legt den inneren Abstand des Elements fest. */
+  font-size: 28px; /* Bestimmt die Schriftgröße. */
+  box-sizing: border-box; /* Legt fest, wie Breite und Höhe berechnet werden. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-#header button {
-  padding: 0.5rem 0rem;
-}
+#header button { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  padding: 0.5rem 0rem; /* Legt den inneren Abstand des Elements fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Zentrierter Titel */
-#header h1 {
-  margin: 0;
-  font-size: 28px;
-  letter-spacing: 2px;
-}
+#header h1 { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  margin: 0; /* Legt den äußeren Abstand des Elements fest. */
+  font-size: 28px; /* Bestimmt die Schriftgröße. */
+  letter-spacing: 2px; /* Legt den Wert für die CSS-Eigenschaft „letter-spacing“ fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Navigation */
-nav {
+nav { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
   background-color: #448aff; /* Etwas helleres Blau */
-  padding: 0.5rem 0;
-}
+  padding: 0.5rem 0; /* Legt den inneren Abstand des Elements fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-nav ul {
+nav ul { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
   list-style: none; /* Entfernt Aufzählungszeichen */
-  margin: 0;
-  padding: 0;
-  text-align: center;
-}
+  margin: 0; /* Legt den äußeren Abstand des Elements fest. */
+  padding: 0; /* Legt den inneren Abstand des Elements fest. */
+  text-align: center; /* Richtet den Text aus. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-nav li {
+nav li { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
   display: inline; /* Elemente nebeneinander */
-  margin: 0 1rem;
-}
+  margin: 0 1rem; /* Legt den äußeren Abstand des Elements fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-nav a {
+nav a { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
   text-decoration: none; /* Entfernt Unterstreichung */
-  color: #fff;
-  font-weight: bold;
-}
+  color: #fff; /* Bestimmt die Textfarbe. */
+  font-weight: bold; /* Bestimmt die Schriftstärke. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-table {
-  border-collapse: collapse;
-  width: 20%;
-  margin: auto;
-}
+table { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  border-collapse: collapse; /* Legt den Wert für die CSS-Eigenschaft „border-collapse“ fest. */
+  width: 20%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+  margin: auto; /* Legt den äußeren Abstand des Elements fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-th,
-td {
-  border: 1px solid black;
-  padding: 8px;
-  text-align: left;
-}
+th, /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+td { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  border: 1px solid black; /* Legt Rahmen und Rahmenstärke fest. */
+  padding: 8px; /* Legt den inneren Abstand des Elements fest. */
+  text-align: left; /* Richtet den Text aus. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-th {
-  background-color: #f2f2f2;
-}
+th { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  background-color: #f2f2f2; /* Bestimmt die Hintergrundfarbe. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Für Zellen, die langen Text enthalten */
-td.truncated {
+td.truncated { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
   max-width: 200px;  /* Maximalbreite der Zelle */
-  overflow: hidden;
+  overflow: hidden; /* Steuert den Umgang mit überstehendem Inhalt. */
   text-overflow: ellipsis;  /* "..." anzeigen, wenn der Text zu lang ist */
   white-space: nowrap;  /* Verhindert Umbrüche */
-}
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-td.truncated:hover {
+td.truncated:hover { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
   overflow: visible;  /* Beim Hover den Text sichtbar machen */
   white-space: normal;  /* Erlaubt den Umbruch */
   background-color: #f8f8f8;  /* Optional: Hervorheben beim Hover */
   z-index: 1000;  /* Sicherstellen, dass der Text über anderen Inhalten liegt */
-}
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Formulare */
-.form-group {
+.form-group { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
   display: inline-block; /* oder block, je nach Layout */
-  margin: 5px;
+  margin: 5px; /* Legt den äußeren Abstand des Elements fest. */
   white-space: nowrap; /* verhindert Zeilenumbruch zwischen Label und Input */
-}
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* DIV-Container */
-#container {
+#container { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
   overflow-x: hidden; /* Damit beim swipen keine Veränderung entsteht*/
   width: 100vw;        /* 100% der Viewport-Breite */
-  box-sizing: border-box;
-    display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
+  box-sizing: border-box; /* Legt fest, wie Breite und Höhe berechnet werden. */
+    display: flex; /* Legt die Layoutart des Elements fest. */
+  flex-wrap: wrap; /* Steuert, ob Flex-Elemente in weitere Zeilen umbrechen. */
+  gap: 1rem; /* Legt den Abstand zwischen Layout-Elementen fest. */
   justify-content: center; /*center;*/
-}
-.schwimmer {
-  container-type: inline-size;
+} /* Beendet den aktuellen CSS-Regelblock. */
+.schwimmer { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  container-type: inline-size; /* Legt den Wert für die CSS-Eigenschaft „container-type“ fest. */
   touch-action: pan-y; /* 'pan-y' oder 'none', je nach Bedarf */
-  will-change: transform;
-  flex: 0 1 var(--swimmer-card-width, 200px);
-  border: 1px solid black;
-  padding: 0.4rem 0.2rem;
-  background-color: lightblue;
-  text-align: center;
-  transition: all 0.5s;
-}
+  will-change: transform; /* Legt den Wert für die CSS-Eigenschaft „will-change“ fest. */
+  flex: 0 1 var(--swimmer-card-width, 200px); /* Bestimmt das Wachstums- und Schrumpfverhalten des Flex-Elements. */
+  border: 1px solid black; /* Legt Rahmen und Rahmenstärke fest. */
+  padding: 0.4rem 0.2rem; /* Legt den inneren Abstand des Elements fest. */
+  background-color: lightblue; /* Bestimmt die Hintergrundfarbe. */
+  text-align: center; /* Richtet den Text aus. */
+  transition: all 0.5s; /* Legt den weichen Übergang von Darstellungsänderungen fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-.schwimmer .nummer {
-  font-size: 38cqi;
-  font-weight: bold;
-  white-space: nowrap;
-  line-height: 1;
-}
+.schwimmer .nummer { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  font-size: 38cqi; /* Bestimmt die Schriftgröße. */
+  font-weight: bold; /* Bestimmt die Schriftstärke. */
+  white-space: nowrap; /* Steuert den Umgang mit Leerzeichen und Zeilenumbrüchen. */
+  line-height: 1; /* Legt den Zeilenabstand fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-.schwimmer .info {
-  font-size: 10cqi;
-  margin-top: 0.2em;
-}
+.schwimmer .info { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  font-size: 10cqi; /* Bestimmt die Schriftgröße. */
+  margin-top: 0.2em; /* Legt den Wert für die CSS-Eigenschaft „margin-top“ fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-.schwimmer .name {
-  margin-right: 0.3em;
-}
+.schwimmer .name { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  margin-right: 0.3em; /* Legt den Wert für die CSS-Eigenschaft „margin-right“ fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-.schwimmer .bahnen {
-  font-size: 10cqi;
-}
+.schwimmer .bahnen { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  font-size: 10cqi; /* Bestimmt die Schriftgröße. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-.schwimmer.selected {
-  background-color: aqua;
-  box-shadow: 0 0 0 3px #0097a7;
-}
+.schwimmer.selected { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  background-color: aqua; /* Bestimmt die Hintergrundfarbe. */
+  box-shadow: 0 0 0 3px #0097a7; /* Fügt einen Schatten hinzu. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-.schwimmer.expired {
-  background-color: #f0f0f0;
-  color: #aaa;
-}
+.schwimmer.expired { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  background-color: #f0f0f0; /* Bestimmt die Hintergrundfarbe. */
+  color: #aaa; /* Bestimmt die Textfarbe. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-.schwimmer .prio {
-  display: none;
-  font-size: 0.8rem;
-  margin-top: 0.5rem;
-  color: gray;
-}
+.schwimmer .prio { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  display: none; /* Legt die Layoutart des Elements fest. */
+  font-size: 0.8rem; /* Bestimmt die Schriftgröße. */
+  margin-top: 0.5rem; /* Legt den Wert für die CSS-Eigenschaft „margin-top“ fest. */
+  color: gray; /* Bestimmt die Textfarbe. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-.schwimmer:hover .prio {
-  display: inline;
-}
+.schwimmer:hover .prio { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  display: inline; /* Legt die Layoutart des Elements fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Hauptinhalt */
-main {
-  padding: 0px 0px 60px;
-}
+main { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  padding: 0px 0px 60px; /* Legt den inneren Abstand des Elements fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-section {
-  margin-bottom: 2rem;
-}
+section { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  margin-bottom: 2rem; /* Legt den Wert für die CSS-Eigenschaft „margin-bottom“ fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-h2 {
+h2 { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
   color: #2962ff; /* Überschriften in Primärblau */
-}
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Buttons */
-button {
-  background-color: #2962ff;
-  color: #fff;
-  border: none;
-  padding: 0.5rem 1rem;
-  margin: 0px 5px;
-  border-radius: 5px;
+button { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  background-color: #2962ff; /* Bestimmt die Hintergrundfarbe. */
+  color: #fff; /* Bestimmt die Textfarbe. */
+  border: none; /* Legt Rahmen und Rahmenstärke fest. */
+  padding: 0.5rem 1rem; /* Legt den inneren Abstand des Elements fest. */
+  margin: 0px 5px; /* Legt den äußeren Abstand des Elements fest. */
+  border-radius: 5px; /* Rundet die Ecken des Elements ab. */
   cursor: pointer; /* Mauszeiger ändert sich beim Hovern */
-}
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-button:hover {
+button:hover { /* Legt den Wert für die CSS-Eigenschaft „button“ fest. */
   background-color: #0d47a1; /* Dunkleres Blau beim Hovern */
-}
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Footer */
-footer {
-  background-color: #448aff;
-  color: #fff;
-  text-align: center;
-  padding: 1rem 0;
+footer { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  background-color: #448aff; /* Bestimmt die Hintergrundfarbe. */
+  color: #fff; /* Bestimmt die Textfarbe. */
+  text-align: center; /* Richtet den Text aus. */
+  padding: 1rem 0; /* Legt den inneren Abstand des Elements fest. */
   position: fixed; /* Footer fixieren */
-  bottom: 0;
-  width: 100%;
-  box-sizing: border-box;
-}
+  bottom: 0; /* Legt den unteren Versatz fest. */
+  width: 100%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+  box-sizing: border-box; /* Legt fest, wie Breite und Höhe berechnet werden. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-.abwesend {
-  background-color: #f66;
-  color: white;
-}
+.abwesend { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  background-color: #f66; /* Bestimmt die Hintergrundfarbe. */
+  color: white; /* Bestimmt die Textfarbe. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Custom Kontextmenü */
-#contextMenu {
-  display: none;
-  position: absolute;
-  background-color: white;
-  border: 1px solid #aaa;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-  z-index: 1000;
-}
+#contextMenu { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  display: none; /* Legt die Layoutart des Elements fest. */
+  position: absolute; /* Bestimmt die Positionierungsart des Elements. */
+  background-color: white; /* Bestimmt die Hintergrundfarbe. */
+  border: 1px solid #aaa; /* Legt Rahmen und Rahmenstärke fest. */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* Fügt einen Schatten hinzu. */
+  z-index: 1000; /* Bestimmt die Stapelreihenfolge des Elements. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-#contextMenu ul {
-  list-style: none;
-  margin: 0;
-  padding: 5px 0;
-}
+#contextMenu ul { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  list-style: none; /* Bestimmt die Darstellung von Listenmarkierungen. */
+  margin: 0; /* Legt den äußeren Abstand des Elements fest. */
+  padding: 5px 0; /* Legt den inneren Abstand des Elements fest. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-#contextMenu li {
-  padding: 8px 16px;
-  cursor: pointer;
-}
+#contextMenu li { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  padding: 8px 16px; /* Legt den inneren Abstand des Elements fest. */
+  cursor: pointer; /* Bestimmt den Mauszeiger über dem Element. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
-#contextMenu li:hover {
-  background-color: #eee;
-}
+#contextMenu li:hover { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+  background-color: #eee; /* Bestimmt die Hintergrundfarbe. */
+} /* Beendet den aktuellen CSS-Regelblock. */
 
 /* Responsives Design */
-@media (max-width: 768px) {
-  nav ul {
+@media (max-width: 768px) { /* Wendet die folgenden Regeln nur bei (max-width: 768px) an. */
+  nav ul { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
     text-align: left; /* Navigationslinks linksbündig auf kleineren Bildschirmen */
-  }
+  } /* Beendet den aktuellen CSS-Regelblock. */
 
-  nav li {
+  nav li { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
     display: block; /* Navigationslinks untereinander */
-    margin: 0.5rem 0;
-  }
-}
+    margin: 0.5rem 0; /* Legt den äußeren Abstand des Elements fest. */
+  } /* Beendet den aktuellen CSS-Regelblock. */
+} /* Beendet den aktuellen CSS-Regelblock. */

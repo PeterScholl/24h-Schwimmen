@@ -1,135 +1,136 @@
-<!DOCTYPE html>
-<html>
+<!DOCTYPE html> <!-- Kennzeichnet das Dokument als HTML5. -->
+<html> <!-- Öffnet den HTML-Bereich „Dokumentwurzel“. -->
 
-<head>
-  <meta charset="utf-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>Bahnenschwimmen</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" type="text/css" media="screen" href="main.css" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}" />
-  <style>:root { --swimmer-card-width: calc({{card_font_size}} * 40px); }</style>
-</head>
+<head> <!-- Öffnet den HTML-Bereich „Metadatenbereich“. -->
+  <meta charset="utf-8" /> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" /> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+  <title>Bahnenschwimmen</title> <!-- Öffnet den HTML-Bereich „Seitentitel“. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1" /> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+  <link rel="stylesheet" type="text/css" media="screen" href="main.css" /> <!-- Öffnet den HTML-Bereich „externe Ressource“. -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}" /> <!-- Öffnet den HTML-Bereich „externe Ressource“. -->
+  <style>:root { --swimmer-card-width: calc({{card_font_size}} * 40px); }</style> <!-- Öffnet den HTML-Bereich „eingebettete Stilregeln“. -->
+</head> <!-- Schließt den HTML-Bereich „Metadatenbereich“. -->
 
-<body>
+<body> <!-- Öffnet den HTML-Bereich „sichtbarer Seiteninhalt“. -->
 
-  <header>
+  <header> <!-- Öffnet den HTML-Bereich „Kopfbereich“. -->
     <!-- Info-Zeile (togglebar) -->
-    <div id="infoBar" style="display: flex">
-      <span id="serverStatus" style="display: inline-block; text-align: left">
-        <span
-          style="height: 10px; width: 10px; background-color: green; border-radius: 50%; display: inline-block; margin-right: 5px">
-        </span>
-        Verbunden
-      </span>
-      <span style="display: inline-block; text-align: center"> Angemeldet als: <strong>{{userrealname}}
-          ({{username}})</strong></span>
-      <span style="display: inline-block; text-align: right"> Client-ID: <strong>{{clientID}}</strong></span>
-    </div>
+    <div id="infoBar" style="display: flex"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+      <span id="serverStatus" style="display: inline-block; text-align: left"> <!-- Öffnet den HTML-Bereich „Inline-Container“. -->
+        <span{# Attribut des HTML-Elements „span“. #}
+          style="height: 10px; width: 10px; background-color: green; border-radius: 50%; display: inline-block; margin-right: 5px"> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+        </span> <!-- Schließt den HTML-Bereich „Inline-Container“. -->
+        Verbunden <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+      </span> <!-- Schließt den HTML-Bereich „Inline-Container“. -->
+      <span style="display: inline-block; text-align: center"> Angemeldet als: <strong>{{userrealname}} <!-- Öffnet den HTML-Bereich „Inline-Container“. -->
+          ({{username}})</strong></span> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+      <span style="display: inline-block; text-align: right"> Client-ID: <strong>{{clientID}}</strong></span> <!-- Öffnet den HTML-Bereich „Inline-Container“. -->
+    </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
 
     <!-- Header-Inhalt -->
-    <div id="header">
+    <div id="header"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
       <!-- Linke Schaltfläche (z.B. für Schwimmer hinzufügen) -->
-      <button id="schwimmerHinzufuegen"
-        style="font-size: 30px; cursor: pointer; color: white; background: none; border: none">+</button>
+      <button id="schwimmerHinzufuegen" {# Attribut des HTML-Elements „button“. #}
+        style="font-size: 30px; cursor: pointer; color: white; background: none; border: none">+</button> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
 
       <!-- Zentrierter Titel -->
-      <div
-        style="display: flex;flex-direction: column;position: absolute; left: 50%; transform: translateX(-50%); font-size: 24px; color: white; text-align: center;">
-        <h1 id="mainHeading">24h&nbsp;Schwimmen</h1>
-        <div class="form-group">
-          <label for="bahnen" style="font-size: 0.7em;">Bahn(en):</label>
-          <input type="text" value="{{clientID}}" id="bahnen" style="width: 10ch;" /><br />
-        </div>
-      </div>
+      <div {# Attribut des HTML-Elements „div“. #}
+        style="display: flex;flex-direction: column;position: absolute; left: 50%; transform: translateX(-50%); font-size: 24px; color: white; text-align: center;"> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+        <h1 id="mainHeading">24h&nbsp;Schwimmen</h1> <!-- Öffnet den HTML-Bereich „Hauptüberschrift“. -->
+        <div class="form-group"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+          <label for="bahnen" style="font-size: 0.7em;">Bahn(en):</label> <!-- Öffnet den HTML-Bereich „Beschriftung einer Eingabe“. -->
+          <input type="text" value="{{clientID}}" id="bahnen" style="width: 10ch;" /><br /> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+        </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+      </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
 
       <!-- Rechte Schaltflächen (z.B. für Datei-Download und Info) -->
-      <div>
-        <button id="downloadJsonBtn"
-          style="font-size: 30px; cursor: pointer; color: white; background: none; border: none">
-          <i class="fa-solid fa-download"></i>
-        </button>
-        <button id="toggleInfoBar"
-          style="padding-left: 0px; font-size: 30px; cursor: pointer; color: white; background: none; border: none">
-          <i class="fa-solid fa-circle-info"></i>
-        </button>
-      </div>
-    </div>
-  </header>
+      <div> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+        <button id="downloadJsonBtn" {# Attribut des HTML-Elements „button“. #}
+          style="font-size: 30px; cursor: pointer; color: white; background: none; border: none"> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+          <i class="fa-solid fa-download"></i> <!-- Öffnet den HTML-Bereich „Symbol- beziehungsweise Schrift-Icon“. -->
+        </button> <!-- Schließt den HTML-Bereich „Schaltfläche“. -->
+        <button id="toggleInfoBar" {# Attribut des HTML-Elements „button“. #}
+          style="padding-left: 0px; font-size: 30px; cursor: pointer; color: white; background: none; border: none"> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+          <i class="fa-solid fa-circle-info"></i> <!-- Öffnet den HTML-Bereich „Symbol- beziehungsweise Schrift-Icon“. -->
+        </button> <!-- Schließt den HTML-Bereich „Schaltfläche“. -->
+      </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+    </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+  </header> <!-- Schließt den HTML-Bereich „Kopfbereich“. -->
 
-  <main style="padding-bottom: 60px">
-    <div id="container"></div>
-    <p id="antwort"></p>
+  <main style="padding-bottom: 60px"> <!-- Öffnet den HTML-Bereich „Hauptinhalt“. -->
+    <div id="container"></div> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+    <p id="antwort"></p> <!-- Öffnet den HTML-Bereich „Textabsatz“. -->
 
     <!-- Kontextmenü -->
-    <div id="contextMenu">
-      <ul>
-        <li id="rundeAbziehenOption">Runde abziehen</li>
-        <li id="deleteSwimmer">Schwimmer*innen entfernen</li>
-        <li id="nurEigene">Fremdbahnen entfernen</li>
-      </ul>
-    </div>
-  </main>
-  <footer style="display: flex; justify-content: space-between; align-items: center; padding: 10px">
-    {% if user_role == 'admin' %}
+    <div id="contextMenu"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+      <ul> <!-- Öffnet den HTML-Bereich „ungeordnete Liste“. -->
+        <li id="rundeAbziehenOption">Runde abziehen</li> <!-- Öffnet den HTML-Bereich „Listeneintrag“. -->
+        <li id="deleteSwimmer">Schwimmer*innen entfernen</li> <!-- Öffnet den HTML-Bereich „Listeneintrag“. -->
+        <li id="nurEigene">Fremdbahnen entfernen</li> <!-- Öffnet den HTML-Bereich „Listeneintrag“. -->
+      </ul> <!-- Schließt den HTML-Bereich „ungeordnete Liste“. -->
+    </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+  </main> <!-- Schließt den HTML-Bereich „Hauptinhalt“. -->
+  <footer style="display: flex; justify-content: space-between; align-items: center; padding: 10px"> <!-- Öffnet den HTML-Bereich „Fußbereich“. -->
+    {% if user_role == 'admin' %} {# Steuert die zugehörige Jinja-Vorlagenverarbeitung. #}
     <!-- Admin/Nutzer-Wechsel -->
-    <form action="/admin" method="post">
-      <button type="submit" title="Adminbereich"
-        style="font-size: 30px; color: inherit; background: none; border: none; cursor: pointer">⚙️</button>
-    </form>
-    {% endif %}
+    <form action="/admin" method="post"> <!-- Öffnet den HTML-Bereich „Formular“. -->
+      <button type="submit" title="Adminbereich" {# Attribut des HTML-Elements „button“. #}
+        style="font-size: 30px; color: inherit; background: none; border: none; cursor: pointer">⚙️</button> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+    </form> <!-- Schließt den HTML-Bereich „Formular“. -->
+    {% endif %} {# Steuert die zugehörige Jinja-Vorlagenverarbeitung. #}
 
     <!-- Zentrierter Text -->
-    <div style="position: absolute; left: 50%; transform: translateX(-50%)">&copy; 2025 Schwimmen 24h. Alle Rechte
-      vorbehalten.</div>
+    <div style="position: absolute; left: 50%; transform: translateX(-50%)">&copy; 2025 Schwimmen 24h. Alle Rechte <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+      vorbehalten.</div> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
 
     <!-- Logout -->
-    <form action="/logout" method="post" style="margin-left: auto">
-      <button type="submit" title="Logout"
-        style="font-size: 30px; color: inherit; background: none; border: none; cursor: pointer"><i
-          class="fa-solid fa-right-from-bracket"></i>
-      </button>
-    </form>
-  </footer>
-  <script type="module" src="./main.js"></script>
+    <form action="/logout" method="post" style="margin-left: auto"> <!-- Öffnet den HTML-Bereich „Formular“. -->
+      <button type="submit" title="Logout" {# Attribut des HTML-Elements „button“. #}
+        style="font-size: 30px; color: inherit; background: none; border: none; cursor: pointer"><i <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+          class="fa-solid fa-right-from-bracket"></i> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+      </button> <!-- Schließt den HTML-Bereich „Schaltfläche“. -->
+    </form> <!-- Schließt den HTML-Bereich „Formular“. -->
+  </footer> <!-- Schließt den HTML-Bereich „Fußbereich“. -->
+  <script type="module" src="./main.js"></script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
 
-  {% if debugfunktion %}
-  <script>
-    let debugTimer = null;
+  {% if debugfunktion %}{# Steuert die zugehörige Jinja-Vorlagenverarbeitung. #}
+  <script> // Öffnet den HTML-Bereich „Skriptressource“.
+    let debugTimer = null; // Speichert den aus „null“ berechneten Wert in „debug timer“.
 
-    function simulateRandomClick() {
-      const container = document.getElementById('container');
-      const children = container.querySelectorAll('div');
-      if (children.length === 0) return;
-      if (Math.random() < 0.33) {
-        const randomChild = children[Math.floor(Math.random() * children.length)];
-        randomChild.click();
-      }
-    }
+    function simulateRandomClick() { // Definiert die Funktion „simulateRandomClick“ und ihren Ablauf.
+      const container = document.getElementById('container'); // Wählt das benötigte DOM-Element aus und speichert es in „container“.
+      const children = container.querySelectorAll('div'); // Wählt das benötigte DOM-Element aus und speichert es in „children“.
+      if (children.length === 0) return; // Verzweigt abhängig von der Bedingung „children.length === 0) return;“.
+      if (Math.random() < 0.33) { // Verzweigt abhängig von der Bedingung „Math.random() < 0.33“.
+        const randomChild = children[Math.floor(Math.random() * children.length)]; // Speichert den aus „children[Math.floor(Math.random() * children.length)]“ berechneten Wert in „random child“.
+        randomChild.click(); // Ruft „randomChild.click“ mit den angegebenen Argumenten auf.
+      } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-    function toggleDebugTimer() {
-      if (debugTimer) {
-        clearInterval(debugTimer);
-        debugTimer = null;
-        document.getElementById("mainHeading").style.color = "";
-        console.log('Debug timer stopped');
-      } else {
-        debugTimer = setInterval(simulateRandomClick, 1000); 
-        document.getElementById("mainHeading").style.color = "green";
-        console.log('Debug timer started');
-      }
-    }
+    function toggleDebugTimer() { // Definiert die Funktion „toggleDebugTimer“ und ihren Ablauf.
+      if (debugTimer) { // Verzweigt abhängig von der Bedingung „debugTimer“.
+        clearInterval(debugTimer); // Ruft „clearInterval“ mit den angegebenen Argumenten auf.
+        debugTimer = null; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        document.getElementById("mainHeading").style.color = ""; // Ändert die Darstellung des ausgewählten Elements.
+        console.log('Debug timer stopped'); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+      } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
+        debugTimer = setInterval(simulateRandomClick, 1000); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        document.getElementById("mainHeading").style.color = "green"; // Ändert die Darstellung des ausgewählten Elements.
+        console.log('Debug timer started'); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+      } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-    document.getElementById("mainHeading").addEventListener("click", () => toggleDebugTimer());
+    document.getElementById("mainHeading").addEventListener("click", () => toggleDebugTimer()); // Registriert einen Ereignis-Handler für das ausgewählte Element.
 
-    document.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.key === 'd') {
-        e.preventDefault();
-        toggleDebugTimer();
-      }
-    });
-  </script>
-  {% endif %}
-</body>
+    document.addEventListener('keydown', (e) => { // Definiert die zugehörige Callback-Funktion.
+      if (e.ctrlKey && e.key === 'd') { // Verzweigt abhängig von der Bedingung „e.ctrlKey && e.key === 'd'“.
+        e.preventDefault(); // Ruft „e.preventDefault“ mit den angegebenen Argumenten auf.
+        toggleDebugTimer(); // Ruft „toggleDebugTimer“ mit den angegebenen Argumenten auf.
+      } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-</html>
+  </script> <!-- Beendet den Skriptabschnitt. -->
+  {% endif %}{# Steuert die zugehörige Jinja-Vorlagenverarbeitung. #}
+</body> <!-- Schließt den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+
+</html> <!-- Schließt den HTML-Bereich „Dokumentwurzel“. -->

@@ -1,108 +1,108 @@
-const { useState, useEffect, useRef } = React;
+const { useState, useEffect, useRef } = React; // Bezieht React-Hooks für Zustand, Seiteneffekte und Referenzen.
 
-const PAGE_INTERVAL_DEFAULT_MS = {{page_interval}} * 1000;
-const SWIMMER_LIST_INTERVAL_MS = {{swimmer_list_interval}} * 1000;
-const bahnLaenge = parseInt("{{bahnlaenge}}");
+const PAGE_INTERVAL_DEFAULT_MS = {{page_interval}} * 1000; // Speichert den aus „{{page_interval}} * 1000“ berechneten Wert in „page_interval_default_ms“.
+const SWIMMER_LIST_INTERVAL_MS = {{swimmer_list_interval}} * 1000; // Speichert den aus „{{swimmer_list_interval}} * 1000“ berechneten Wert in „swimmer_list_interval_ms“.
+const bahnLaenge = parseInt("{{bahnlaenge}}"); // Liest eine Ganzzahl für „bahn laenge“ aus der Eingabe.
 
-let lastupdate = new Date("2000-01-01T00:00:00Z").toISOString();
-const offsetInMinutes = new Date().getTimezoneOffset();
-const offsetInMillis = -offsetInMinutes * 60 * 1000;
-const NUMMER_LAENGE = 3;
+let lastupdate = new Date("2000-01-01T00:00:00Z").toISOString(); // Ermittelt den aktuellen Zeitpunkt für „lastupdate“.
+const offsetInMinutes = new Date().getTimezoneOffset(); // Ermittelt den aktuellen Zeitpunkt für „offset in minutes“.
+const offsetInMillis = -offsetInMinutes * 60 * 1000; // Speichert den aus „-offsetInMinutes * 60 * 1000“ berechneten Wert in „offset in millis“.
+const NUMMER_LAENGE = 3; // Speichert den aus „3“ berechneten Wert in „nummer_laenge“.
 
-function gibNeueEintraege(neueListe, vorhandeneListe) {
-    return neueListe.filter(neu =>
-        !vorhandeneListe.some(alt =>
-            alt.kommando === neu.kommando &&
-            alt.parameter === neu.parameter &&
-            alt.zeitstempel === neu.zeitstempel
-        )
-    );
-}
+function gibNeueEintraege(neueListe, vorhandeneListe) { // Definiert die Funktion „gibNeueEintraege“ und ihren Ablauf.
+    return neueListe.filter(neu => // Gibt neueListe.filter(neu => an den Aufrufer zurück.
+        !vorhandeneListe.some(alt => // Prüft, ob kein passender Eintrag in der vorhandenen Liste existiert.
+            alt.kommando === neu.kommando && // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            alt.parameter === neu.parameter && // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            alt.zeitstempel === neu.zeitstempel // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        ) // Schließt den mehrzeiligen Ausdruck an dieser Stelle.
+    ); // Schließt den mehrzeiligen Ausdruck an dieser Stelle.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-const formatNummer = (nummer) => nummer.toString().padStart(NUMMER_LAENGE, '0');
+const formatNummer = (nummer) => nummer.toString().padStart(NUMMER_LAENGE, '0'); // Speichert den aus „(nummer) => nummer.toString().padStart(NUMMER_LAENGE, '0')“ berechneten Wert in „format nummer“.
 
-function App() {
-    let curSwimmerMap = {};
-    let curActions = [];
-    const [swimmerMap, setSwimmerMap] = useState({});
-    const [filterAuswahl, setFilterAuswahl] = useState("");
-    const [shiftLockAktiv, setShiftLockAktiv] = useState(false);
-    const [zweispaltigAktiv, setZweispaltigAktiv] = useState(true);
-    const [gruppenAnzeigeAktiv, setGruppenAnzeigeAktiv] = useState(true);
-    const [unitMeterAktiv, setUnitMeterAktiv] = useState(true);
-    const [nachnameAnzeigenAktiv, setNachnameAnzeigenAktiv] = useState(false);
-    const [footerAktiv, setFooterAktiv] = useState(true);
-    const [ohneRangAktiv, setOhneRangAktiv] = useState(true);
-    const [pageIntervalMs, setPageIntervalMs] = useState(PAGE_INTERVAL_DEFAULT_MS);
-    const [maxLapRows, setMaxLapRows] = useState(10);
-    const [fontSize, setFontSize] = useState(16);
-    const swimmerMapRef = useRef(swimmerMap);
-    const [lapLog, setLapLog] = useState([]);
-    const [filter, setFilter] = useState({ gruppe: null, nurKinder: false, sortierung: "bahnanzahl" });
+function App() { // Definiert die Funktion „App“ und ihren Ablauf.
+    let curSwimmerMap = {}; // Initialisiert „cur swimmer map“ als leeres Objekt.
+    let curActions = []; // Initialisiert „cur actions“ als leere Liste.
+    const [swimmerMap, setSwimmerMap] = useState({}); // Initialisiert den React-Zustand „swimmerMap“ und seine Aktualisierungsfunktion „setSwimmerMap“.
+    const [filterAuswahl, setFilterAuswahl] = useState(""); // Initialisiert den React-Zustand „filterAuswahl“ und seine Aktualisierungsfunktion „setFilterAuswahl“.
+    const [shiftLockAktiv, setShiftLockAktiv] = useState(false); // Initialisiert den React-Zustand „shiftLockAktiv“ und seine Aktualisierungsfunktion „setShiftLockAktiv“.
+    const [zweispaltigAktiv, setZweispaltigAktiv] = useState(true); // Initialisiert den React-Zustand „zweispaltigAktiv“ und seine Aktualisierungsfunktion „setZweispaltigAktiv“.
+    const [gruppenAnzeigeAktiv, setGruppenAnzeigeAktiv] = useState(true); // Initialisiert den React-Zustand „gruppenAnzeigeAktiv“ und seine Aktualisierungsfunktion „setGruppenAnzeigeAktiv“.
+    const [unitMeterAktiv, setUnitMeterAktiv] = useState(true); // Initialisiert den React-Zustand „unitMeterAktiv“ und seine Aktualisierungsfunktion „setUnitMeterAktiv“.
+    const [nachnameAnzeigenAktiv, setNachnameAnzeigenAktiv] = useState(false); // Initialisiert den React-Zustand „nachnameAnzeigenAktiv“ und seine Aktualisierungsfunktion „setNachnameAnzeigenAktiv“.
+    const [footerAktiv, setFooterAktiv] = useState(true); // Initialisiert den React-Zustand „footerAktiv“ und seine Aktualisierungsfunktion „setFooterAktiv“.
+    const [ohneRangAktiv, setOhneRangAktiv] = useState(true); // Initialisiert den React-Zustand „ohneRangAktiv“ und seine Aktualisierungsfunktion „setOhneRangAktiv“.
+    const [pageIntervalMs, setPageIntervalMs] = useState(PAGE_INTERVAL_DEFAULT_MS); // Initialisiert den React-Zustand „pageIntervalMs“ und seine Aktualisierungsfunktion „setPageIntervalMs“.
+    const [maxLapRows, setMaxLapRows] = useState(10); // Initialisiert den React-Zustand „maxLapRows“ und seine Aktualisierungsfunktion „setMaxLapRows“.
+    const [fontSize, setFontSize] = useState(16); // Initialisiert den React-Zustand „fontSize“ und seine Aktualisierungsfunktion „setFontSize“.
+    const swimmerMapRef = useRef(swimmerMap); // Speichert den aus „useRef(swimmerMap)“ berechneten Wert in „swimmer map ref“.
+    const [lapLog, setLapLog] = useState([]); // Initialisiert den React-Zustand „lapLog“ und seine Aktualisierungsfunktion „setLapLog“.
+    const [filter, setFilter] = useState({ gruppe: null, nurKinder: false, sortierung: "bahnanzahl" }); // Initialisiert den React-Zustand „filter“ und seine Aktualisierungsfunktion „setFilter“.
 
     // Pagination
-    const [currentPage, setCurrentPage] = useState(0);
-    const [itemsPerPage, setItemsPerPage] = useState(20);
-    const totalPagesRef = useRef(1);
+    const [currentPage, setCurrentPage] = useState(0); // Initialisiert den React-Zustand „currentPage“ und seine Aktualisierungsfunktion „setCurrentPage“.
+    const [itemsPerPage, setItemsPerPage] = useState(20); // Initialisiert den React-Zustand „itemsPerPage“ und seine Aktualisierungsfunktion „setItemsPerPage“.
+    const totalPagesRef = useRef(1); // Speichert den aus „useRef(1)“ berechneten Wert in „total pages ref“.
 
-    // DOM-Ref für Höhenmessung
-    const tableAreaRef = useRef();
 
-    let spezialzeiten = [];
+    const tableAreaRef = useRef(); // Speichert den aus „useRef()“ berechneten Wert in „table area ref“.
 
-    function gibZeitZukunft(zeit, stunden, minuten) {
-        const basis = new Date(zeit);
-        basis.setHours(basis.getHours() + stunden);
-        basis.setMinutes(basis.getMinutes() + minuten);
-        return basis;
-    }
+    let spezialzeiten = []; // Initialisiert „spezialzeiten“ als leere Liste.
 
-    function initSpezialzeiten(startzeit = new Date()) {
-        spezialzeiten = [
-            { name: "Tag1",          start: startzeit,                        end: gibZeitZukunft(startzeit, 12, 0) },
-            { name: "Geisterstunde", start: gibZeitZukunft(startzeit, 12, 0), end: gibZeitZukunft(startzeit, 13, 0) },
-            { name: "Gute Nacht",    start: gibZeitZukunft(startzeit, 13, 0), end: gibZeitZukunft(startzeit, 17, 0) },
-            { name: "Frühaufsteher", start: gibZeitZukunft(startzeit, 17, 0), end: gibZeitZukunft(startzeit, 18, 0) },
-            { name: "Tag2",          start: gibZeitZukunft(startzeit, 18, 0), end: gibZeitZukunft(startzeit, 48, 0) }
-        ];
-    }
+    function gibZeitZukunft(zeit, stunden, minuten) { // Definiert die Funktion „gibZeitZukunft“ und ihren Ablauf.
+        const basis = new Date(zeit); // Ermittelt den aktuellen Zeitpunkt für „basis“.
+        basis.setHours(basis.getHours() + stunden); // Ruft „basis.setHours“ mit den angegebenen Argumenten auf.
+        basis.setMinutes(basis.getMinutes() + minuten); // Ruft „basis.setMinutes“ mit den angegebenen Argumenten auf.
+        return basis; // Gibt basis an den Aufrufer zurück.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-    function downloadCSV(headers = ["vorname", "nachname", "istKind", "gruppe", "bahnanzahl"]) {
-        const maxID = Math.max(...Object.keys(curSwimmerMap).map(s => parseInt(s)));
-        const headersspezial = spezialzeiten.map((szeit) => szeit.name);
-        headers = headers.concat(headersspezial);
-        const noScale = new Set(['istKind']);
-        const spezialNames = new Set(spezialzeiten.map(s => s.name));
-        let csvRows = ["nummer," + headers.join(',')];
-        for (let i = 0; i < maxID; i++) {
-            if (curSwimmerMap[i + 1]) {
-                const swimmer = curSwimmerMap[i + 1];
+    function initSpezialzeiten(startzeit = new Date()) { // Definiert die Funktion „initSpezialzeiten“ und ihren Ablauf.
+        spezialzeiten = [ // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            { name: "Tag1",          start: startzeit,                        end: gibZeitZukunft(startzeit, 12, 0) }, // Definiert einen Zeitabschnitt mit Bezeichnung sowie Start- und Endzeit.
+            { name: "Geisterstunde", start: gibZeitZukunft(startzeit, 12, 0), end: gibZeitZukunft(startzeit, 13, 0) }, // Definiert einen Zeitabschnitt mit Bezeichnung sowie Start- und Endzeit.
+            { name: "Gute Nacht",    start: gibZeitZukunft(startzeit, 13, 0), end: gibZeitZukunft(startzeit, 17, 0) }, // Definiert einen Zeitabschnitt mit Bezeichnung sowie Start- und Endzeit.
+            { name: "Frühaufsteher", start: gibZeitZukunft(startzeit, 17, 0), end: gibZeitZukunft(startzeit, 18, 0) }, // Definiert einen Zeitabschnitt mit Bezeichnung sowie Start- und Endzeit.
+            { name: "Tag2",          start: gibZeitZukunft(startzeit, 18, 0), end: gibZeitZukunft(startzeit, 48, 0) } // Definiert einen Zeitabschnitt mit Bezeichnung sowie Start- und Endzeit.
+        ]; // Schließt den mehrzeiligen Ausdruck an dieser Stelle.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+
+    function downloadCSV(headers = ["vorname", "nachname", "istKind", "gruppe", "bahnanzahl"]) { // Definiert die Funktion „downloadCSV“ und ihren Ablauf.
+        const maxID = Math.max(...Object.keys(curSwimmerMap).map(s => parseInt(s))); // Speichert den aus „Math.max(...Object.keys(curSwimmerMap).map(s => parseInt(s)))“ berechneten Wert in „max id“.
+        const headersspezial = spezialzeiten.map((szeit) => szeit.name); // Speichert den aus „spezialzeiten.map((szeit) => szeit.name)“ berechneten Wert in „headersspezial“.
+        headers = headers.concat(headersspezial); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        const noScale = new Set(['istKind']); // Initialisiert „no scale“ als Sammlung für zugeordnete beziehungsweise eindeutige Werte.
+        const spezialNames = new Set(spezialzeiten.map(s => s.name)); // Initialisiert „spezial names“ als Sammlung für zugeordnete beziehungsweise eindeutige Werte.
+        let csvRows = ["nummer," + headers.join(',')]; // Speichert den aus „["nummer," + headers.join(',')]“ berechneten Wert in „csv rows“.
+        for (let i = 0; i < maxID; i++) { // Durchläuft die Elemente oder Werte des angegebenen Bereichs.
+            if (curSwimmerMap[i + 1]) { // Verzweigt abhängig von der Bedingung „curSwimmerMap[i + 1]“.
+                const swimmer = curSwimmerMap[i + 1]; // Speichert den aus „curSwimmerMap[i + 1]“ berechneten Wert in „swimmer“.
                 // Negative Spezialzeiten auf 0 setzen; Differenz von den größten positiven abziehen
-                const spezialWerte = {};
-                spezialzeiten.forEach(szeit => { spezialWerte[szeit.name] = swimmer[szeit.name] ?? 0; });
-                let negativSumme = 0;
-                spezialzeiten.forEach(szeit => {
-                    if (spezialWerte[szeit.name] < 0) {
-                        negativSumme += spezialWerte[szeit.name];
-                        spezialWerte[szeit.name] = 0;
-                    }
-                });
-                if (negativSumme < 0) {
-                    const sorted = Object.keys(spezialWerte).sort((a, b) => spezialWerte[b] - spezialWerte[a]);
-                    let restAbzug = -negativSumme;
-                    for (const name of sorted) {
-                        if (restAbzug <= 0) break;
-                        const abzug = Math.min(spezialWerte[name], restAbzug);
-                        spezialWerte[name] -= abzug;
-                        restAbzug -= abzug;
-                    }
-                }
-                csvRows.push(`${i + 1},` +
-                    headers.map(header => {
-                        let value = spezialNames.has(header) ? (spezialWerte[header] ?? 0) : (swimmer[header] ?? '');
-                        if (header === 'bahnanzahl' && typeof value === 'number' && value < 0) value = 0;
-                        const isNumeric = !noScale.has(header) && (typeof value === 'number' || !isNaN(value));
-                        if (isNumeric) value *= bahnLaenge;
+                const spezialWerte = {}; // Initialisiert „spezial werte“ als leeres Objekt.
+                spezialzeiten.forEach(szeit => { spezialWerte[szeit.name] = swimmer[szeit.name] ?? 0; }); // Wendet die angegebene Verarbeitung auf jedes Element an.
+                let negativSumme = 0; // Speichert den aus „0“ berechneten Wert in „negativ summe“.
+                spezialzeiten.forEach(szeit => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+                    if (spezialWerte[szeit.name] < 0) { // Verzweigt abhängig von der Bedingung „spezialWerte[szeit.name] < 0“.
+                        negativSumme += spezialWerte[szeit.name]; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                        spezialWerte[szeit.name] = 0; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                if (negativSumme < 0) { // Verzweigt abhängig von der Bedingung „negativSumme < 0“.
+                    const sorted = Object.keys(spezialWerte).sort((a, b) => spezialWerte[b] - spezialWerte[a]); // Speichert den aus „Object.keys(spezialWerte).sort((a, b) => spezialWerte[b] - spezialWe“ berechneten Wert in „sorted“.
+                    let restAbzug = -negativSumme; // Speichert den aus „-negativSumme“ berechneten Wert in „rest abzug“.
+                    for (const name of sorted) { // Durchläuft die Elemente oder Werte des angegebenen Bereichs.
+                        if (restAbzug <= 0) break; // Verzweigt abhängig von der Bedingung „restAbzug <= 0) break;“.
+                        const abzug = Math.min(spezialWerte[name], restAbzug); // Speichert den aus „Math.min(spezialWerte[name], restAbzug)“ berechneten Wert in „abzug“.
+                        spezialWerte[name] -= abzug; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                        restAbzug -= abzug; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                csvRows.push(`${i + 1},` + // Ruft „csvRows.push“ mit den angegebenen Argumenten auf.
+                    headers.map(header => { // Wandelt jedes Element der Sammlung in einen neuen Ergebniswert um.
+                        let value = spezialNames.has(header) ? (spezialWerte[header] ?? 0) : (swimmer[header] ?? ''); // Speichert den aus „spezialNames.has(header) ? (spezialWerte[header] ?? 0) : (swimmer[he“ berechneten Wert in „value“.
+                        if (header === 'bahnanzahl' && typeof value === 'number' && value < 0) value = 0; // Verzweigt abhängig von der Bedingung „header === 'bahnanzahl' && typeof value === 'number' && value < 0) value = 0;“.
+                        const isNumeric = !noScale.has(header) && (typeof value === 'number' || !isNaN(value)); // Speichert den aus „!noScale.has(header) && (typeof value === 'number' || !isNaN(value))“ berechneten Wert in „is numeric“.
+                        if (isNumeric) value *= bahnLaenge; // Verzweigt abhängig von der Bedingung „isNumeric) value *= bahnLaenge;“.
                         const stringValue = value.toString().replace(/"/g, '""');
                         return isNumeric ? stringValue : `"${stringValue}"`;
                     }).join(',')
@@ -336,7 +336,7 @@ function App() {
     gefiltert = gefiltert.filter((s) => s.bahnanzahl > 0);
 
     // Sortieren - primär Rangliste, dann Schwimmernummer
-    gefiltert.sort((a, b) => 
+    gefiltert.sort((a, b) =>
         b.bahnanzahl - a.bahnanzahl || a.nummer - b.nummer
     );
     const totalPages = Math.max(1, Math.ceil(gefiltert.length / itemsPerPage));
