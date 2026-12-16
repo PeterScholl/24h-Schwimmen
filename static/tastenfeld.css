@@ -1,0 +1,98 @@
+body { /* Grundlayout für die ganze Seite. */
+  box-sizing: border-box; /* Rechnet Innenabstände in die Gesamtgröße ein. */
+  height: 100vh; /* Fallback für Browser ohne dynamische Viewport-Höhe. */
+  height: 100dvh; /* Passt die Höhe an die sichtbare Displayfläche an. */
+  display: flex; /* Aktiviert Flexbox für die Anordnung der direkten Kindelemente. */
+  flex-direction: column; /* Ordnet die Kindelemente untereinander an. */
+  justify-content: center; /* Zentriert das Tastenfeld vertikal. */
+  margin: 0; /* Entfernt den Browser-Standardabstand. */
+  padding-top: max(8px, env(safe-area-inset-top)); /* Hält Abstand zum oberen Displayrand ein. */
+  padding-right: max(8px, env(safe-area-inset-right)); /* Hält Abstand zum rechten Displayrand ein. */
+  padding-bottom: max(8px, env(safe-area-inset-bottom)); /* Hält Abstand zum unteren Displayrand ein. */
+  padding-left: max(8px, env(safe-area-inset-left)); /* Hält Abstand zum linken Displayrand ein. */
+  font-family: sans-serif; /* Verwendet eine gut lesbare serifenlose Schrift. */
+  overflow: hidden; /* Verhindert Scrollen der gesamten Seite. */
+} /* Beendet den aktuellen CSS-Regelblock. */
+
+.tastenfeld { /* Äußerer Bereich für das Tastenfeld. */
+  width: min(100%, 28rem); /* Nutzt die verfügbare Breite, maximal 28 rem. */
+  height: 100%; /* Nimmt die verfügbare Höhe ein. */
+  max-height: 48rem; /* Begrenzt die Höhe auf großen Bildschirmen. */
+  min-height: 0; /* Erlaubt dem Bereich, bei wenig Platz kleiner zu werden. */
+  margin: 0 auto; /* Zentriert das Tastenfeld horizontal. */
+  flex: 1 1 auto; /* Darf den freien Platz nutzen und bei Bedarf schrumpfen. */
+  text-align: center; /* Zentriert Texte und Beschriftungen. */
+} /* Beendet den aktuellen CSS-Regelblock. */
+
+#tastenfeldForm { /* Formular mit Ergebnis, Eingabe und Tasten. */
+  height: 100%; /* Füllt den äußeren Tastenfeldbereich aus. */
+  min-height: 0; /* Verhindert, dass der Inhalt die verfügbare Höhe erzwingt. */
+  display: grid; /* Ordnet die drei Formularbereiche in einem Raster an. */
+  grid-template-rows: minmax(0, auto) auto minmax(0, 1fr); /* Teilt Platz auf Ergebnis, Eingabe und Tastenfeld auf. */
+  gap: clamp(4px, 1vh, 10px); /* Passt den Abstand an, mindestens 4 und höchstens 10 Pixel. */
+} /* Beendet den aktuellen CSS-Regelblock. */
+
+.eingabe-zeile { /* Zeile mit Startnummer und Löschtaste. */
+  display: flex; /* Stellt Eingabefeld und Löschtaste nebeneinander. */
+  min-width: 0; /* Erlaubt der Zeile, schmaler als ihr Inhalt zu werden. */
+  align-items: center; /* Richtet Eingabefeld und Löschtaste vertikal aus. */
+  justify-content: center; /* Zentriert beide Elemente in der Zeile. */
+} /* Beendet den aktuellen CSS-Regelblock. */
+
+.eingabefeld { /* Darstellung des Startnummern-Eingabefelds. */
+  box-sizing: border-box; /* Bezieht Rahmen und Innenabstand in die Breite ein. */
+  width: 100%; /* Nutzt die verfügbare Zeilenbreite. */
+  min-width: 0; /* Erlaubt dem Feld, neben der Löschtaste zu schrumpfen. */
+  font-size: clamp(2rem, min(8vw, 8vh), 5rem); /* Skaliert die Schrift mit dem Bildschirm, begrenzt auf 2 bis 5 rem. */
+  text-align: center; /* Zentriert die eingegebene Nummer. */
+  appearance: textfield; /* Zeigt das Zahlenfeld ohne browserspezifische Gestaltung. */
+  -moz-appearance: textfield; /* Entfernt die besondere Zahlenfeld-Darstellung in Firefox. */
+  border: none; /* Entfernt den Standardrahmen des Eingabefelds. */
+} /* Beendet den aktuellen CSS-Regelblock. */
+
+.eingabefeld::-webkit-inner-spin-button, /* Wählt den inneren Zahlenpfeil in WebKit-Browsern aus. */
+.eingabefeld::-webkit-outer-spin-button { /* Wählt den äußeren Zahlenpfeil in WebKit-Browsern aus. */
+  -webkit-appearance: none; /* Versteckt die Zahlenfeld-Pfeile in WebKit-Browsern. */
+  margin: 0; /* Entfernt den Außenabstand der versteckten Pfeile. */
+} /* Beendet den aktuellen CSS-Regelblock. */
+
+.löschen { /* Darstellung der Löschtaste. */
+  flex: 0 0 auto; /* Verhindert, dass die Löschtaste schrumpft oder wächst. */
+  font-size: clamp(1.5rem, min(8vw, 8vh), 4rem); /* Passt die Schrift an, begrenzt auf 1,5 bis 4 rem. */
+  background: transparent; /* Macht den Hintergrund durchsichtig. */
+  border: none; /* Entfernt den Standardrahmen des Buttons. */
+  color: black; /* Zeigt das X in Schwarz. */
+} /* Beendet den aktuellen CSS-Regelblock. */
+
+.tastenraster { /* Raster für die Zahlen und Aktionsknöpfe. */
+  min-height: 0; /* Erlaubt dem Raster, bei wenig Platz kleiner zu werden. */
+  display: grid; /* Aktiviert CSS Grid für gleichmäßige Tastenfelder. */
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* Erstellt drei gleich breite Spalten. */
+  grid-template-rows: repeat(4, minmax(0, 1fr)); /* Erstellt vier gleich hohe Reihen. */
+  gap: clamp(4px, 1vw, 12px); /* Lässt Zwischenräume zwischen den Tasten mitwachsen. */
+} /* Beendet den aktuellen CSS-Regelblock. */
+
+.zahl { /* Gemeinsame Darstellung aller Tasten im Raster. */
+  min-width: 0; /* Verhindert, dass eine Taste die Spaltenbreite vergrößert. */
+  min-height: 0; /* Verhindert, dass eine Taste die Reihenhöhe vergrößert. */
+  padding: 0; /* Entfernt den Browser-Standardinnenabstand. */
+  font-size: clamp(1.5rem, min(10vw, 10vh), 5rem); /* Skaliert die Ziffern, begrenzt auf 1,5 bis 5 rem. */
+  line-height: 1; /* Verhindert zusätzlichen vertikalen Platz um die Ziffern. */
+  color: black; /* Zeigt die Beschriftung in Schwarz. */
+  background: #f1f1f1; /* Hebt die Taste mit einem hellgrauen Hintergrund hervor. */
+  border: none; /* Entfernt den Standardrahmen der Taste. */
+  border-radius: 0.5rem; /* Rundet die Ecken der Taste ab. */
+  touch-action: manipulation; /* Optimiert die Reaktion auf Antippen. */
+} /* Beendet den aktuellen CSS-Regelblock. */
+
+.zahl:active { /* Stil, solange eine Taste gedrückt wird. */
+  background: #d9d9d9; /* Dunkelt die Taste als Rückmeldung beim Antippen ab. */
+} /* Beendet den aktuellen CSS-Regelblock. */
+
+.ergebnis { /* Bereich für Rückmeldungen, etwa den Status einer Startnummer. */
+  min-height: 0; /* Erlaubt dem Bereich, bei wenig Platz kleiner zu werden. */
+  overflow: auto; /* Ermöglicht Scrollen, falls der Ergebnistext zu lang ist. */
+  font-size: clamp(1rem, 3vh, 1.5rem); /* Passt die Schrift an, begrenzt auf 1 bis 1,5 rem. */
+  text-align: center; /* Zentriert den Ergebnistext. */
+  margin: 0; /* Entfernt den Standardabstand des Absatzes. */
+} /* Beendet den aktuellen CSS-Regelblock. */

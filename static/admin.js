@@ -1,198 +1,198 @@
-import { showStatusMessage } from './mymodals.js'
-import { initCSVImport, initJSONImport } from './csvImport.js'
+import { showStatusMessage } from './mymodals.js' // Bindet die benötigten Funktionen beziehungsweise Werte aus dem Modul ein.
+import { initCSVImport, initJSONImport } from './csvImport.js' // Bindet die benötigten Funktionen beziehungsweise Werte aus dem Modul ein.
 
 // Globale Variablen für die Schwimmer und User Tabelle
-let swimmerData = [];
-let userData = [];
-let tableCurrentPage = 1;
-let tableRowsPerPage = 10;
+let swimmerData = []; // Initialisiert „swimmer data“ als leere Liste.
+let userData = []; // Initialisiert „user data“ als leere Liste.
+let tableCurrentPage = 1; // Speichert den aus „1“ berechneten Wert in „table current page“.
+let tableRowsPerPage = 10; // Speichert den aus „10“ berechneten Wert in „table rows per page“.
 
-const adminButton = document.getElementById("adminAktionen");
-const adminMenu = document.getElementById("adminMenu");
+const adminButton = document.getElementById("adminAktionen"); // Wählt das benötigte DOM-Element aus und speichert es in „admin button“.
+const adminMenu = document.getElementById("adminMenu"); // Wählt das benötigte DOM-Element aus und speichert es in „admin menu“.
 
-adminButton.addEventListener("click", (e) => {
-    adminMenu.style.left = e.pageX + "px";
-    adminMenu.style.top = e.pageY + "px";
-    adminMenu.style.display = "block";
-});
+adminButton.addEventListener("click", (e) => { // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    adminMenu.style.left = e.pageX + "px"; // Ändert die Darstellung des ausgewählten Elements.
+    adminMenu.style.top = e.pageY + "px"; // Ändert die Darstellung des ausgewählten Elements.
+    adminMenu.style.display = "block"; // Ändert die Darstellung des ausgewählten Elements.
+}); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-document.addEventListener("click", (e) => {
+document.addEventListener("click", (e) => { // Registriert einen Ereignis-Handler für das ausgewählte Element.
     //console.log("click auf Target", e.target);
-    if (e.target !== adminButton) {
-        adminMenu.style.display = "none";
-    }
-});
+    if (e.target !== adminButton) { // Verzweigt abhängig von der Bedingung „e.target !== adminButton“.
+        adminMenu.style.display = "none"; // Ändert die Darstellung des ausgewählten Elements.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+}); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-document.getElementById("downloadBackupBtn")
-    .addEventListener("click", () => window.open('/backupsql'));
+document.getElementById("downloadBackupBtn") // Ruft „document.getElementById“ mit den angegebenen Argumenten auf.
+    .addEventListener("click", () => window.open('/backupsql')); // Registriert einen Ereignis-Handler für das ausgewählte Element.
 
-document.getElementById("new_password_form").addEventListener("submit", function (e) {
-    e.preventDefault();
+document.getElementById("new_password_form").addEventListener("submit", function (e) { // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    e.preventDefault(); // Ruft „e.preventDefault“ mit den angegebenen Argumenten auf.
 
-    const formData = new FormData(e.target);
-    fetch("/admin", {
-        method: "POST",
-        body: formData
-    })
-        .then(response => {
-            return response.text().then(text => {
-                showStatusMessage(text, response.ok);
-            });
-        })
-        .catch(err => {
-            showStatusMessage("NETZWERKFEHLER: " + err.message, false);
-        });
-});
+    const formData = new FormData(e.target); // Speichert den aus „new FormData(e.target)“ berechneten Wert in „form data“.
+    fetch("/admin", { // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+        method: "POST", // Legt die HTTP-Methode der Anfrage fest.
+        body: formData // Übergibt den serialisierten Inhalt im Anfragekörper.
+    }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        .then(response => { // Ruft „.then“ mit den angegebenen Argumenten auf.
+            return response.text().then(text => { // Gibt response.text().then(text => { an den Aufrufer zurück.
+                showStatusMessage(text, response.ok); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+            }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        .catch(err => { // Ruft „.catch“ mit den angegebenen Argumenten auf.
+            showStatusMessage("NETZWERKFEHLER: " + err.message, false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+        }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+}); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function initNav() {
+function initNav() { // Definiert die Funktion „initNav“ und ihren Ablauf.
     //initialisiert die Naviagtionsleiste
-    const navbar = document.getElementById('navbar');
-    let button = document.createElement('button');
-    button.innerText = "Benutzer";
-    button.addEventListener('click', () => showUserTable());
-    navbar.appendChild(button);
-    button = document.createElement('button');
-    button.innerText = "Clients";
-    button.addEventListener('click', () => showClientTable());
-    navbar.appendChild(button);
-    button = document.createElement('button');
-    button.innerText = "Schwimmer";
-    button.addEventListener('click', () => showSwimmerTable());
-    navbar.appendChild(button);
-    button = document.createElement('button');
-    button.innerText = "Aktionen";
-    button.addEventListener('click', () => showActionsTable());
-    navbar.appendChild(button);
-    button = document.createElement('button');
-    button.innerText = "Checks";
-    button.addEventListener('click', () => showChecksSection());
-    navbar.appendChild(button);
-    button = document.createElement('button');
-    button.innerText = "View";
-    button.addEventListener('click', () => showViewSection());
-    navbar.appendChild(button);
-    button = document.createElement('button');
-    button.innerText = "SchwimmerLog";
-    button.addEventListener('click', () => showSchwimmerLog());
-    navbar.appendChild(button);
-}
+    const navbar = document.getElementById('navbar'); // Wählt das benötigte DOM-Element aus und speichert es in „navbar“.
+    let button = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „button“.
+    button.innerText = "Benutzer"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.addEventListener('click', () => showUserTable()); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    navbar.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    button = document.createElement('button'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.innerText = "Clients"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.addEventListener('click', () => showClientTable()); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    navbar.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    button = document.createElement('button'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.innerText = "Schwimmer"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.addEventListener('click', () => showSwimmerTable()); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    navbar.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    button = document.createElement('button'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.innerText = "Aktionen"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.addEventListener('click', () => showActionsTable()); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    navbar.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    button = document.createElement('button'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.innerText = "Checks"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.addEventListener('click', () => showChecksSection()); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    navbar.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    button = document.createElement('button'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.innerText = "View"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.addEventListener('click', () => showViewSection()); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    navbar.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    button = document.createElement('button'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.innerText = "SchwimmerLog"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.addEventListener('click', () => showSchwimmerLog()); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    navbar.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function initAdminMenu() {
-    const adminMenuUL = document.getElementById('adminMenu').querySelector('ul');
-    let li = document.createElement('li');
-    li.innerText = "Benutzer anlegen";
-    li.addEventListener('click', () => showSection('adduser'));
-    adminMenuUL.appendChild(li);
-    li = document.createElement('li');
-    li.innerText = "Schwimmer verwalten";
-    li.addEventListener('click', () => showSection('swimmer'));
-    adminMenuUL.appendChild(li);
-    li = document.createElement('li');
-    li.innerText = "Aktionen ansehen";
-    li.addEventListener('click', () => showSection('actions'));
-    adminMenuUL.appendChild(li);
-    li = document.createElement('li');
-    li.innerText = "QR - Code";
-    li.addEventListener('click', () => showQRSection());
-    adminMenuUL.appendChild(li);
-}
+function initAdminMenu() { // Definiert die Funktion „initAdminMenu“ und ihren Ablauf.
+    const adminMenuUL = document.getElementById('adminMenu').querySelector('ul'); // Wählt das benötigte DOM-Element aus und speichert es in „admin menu ul“.
+    let li = document.createElement('li'); // Speichert den aus „document.createElement('li')“ berechneten Wert in „li“.
+    li.innerText = "Benutzer anlegen"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    li.addEventListener('click', () => showSection('adduser')); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    adminMenuUL.appendChild(li); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    li = document.createElement('li'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    li.innerText = "Schwimmer verwalten"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    li.addEventListener('click', () => showSection('swimmer')); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    adminMenuUL.appendChild(li); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    li = document.createElement('li'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    li.innerText = "Aktionen ansehen"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    li.addEventListener('click', () => showSection('actions')); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    adminMenuUL.appendChild(li); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    li = document.createElement('li'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    li.innerText = "QR - Code"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    li.addEventListener('click', () => showQRSection()); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    adminMenuUL.appendChild(li); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function showSection(id) {
-    document
-        .querySelectorAll(".admin-section")
-        .forEach((s) => (s.style.display = "none"));
-    document.getElementById(id).style.display = "block";
-}
+function showSection(id) { // Definiert die Funktion „showSection“ und ihren Ablauf.
+    document // Übergibt den angegebenen Wert an den umschließenden Aufruf.
+        .querySelectorAll(".admin-section") // Ruft „.querySelectorAll“ mit den angegebenen Argumenten auf.
+        .forEach((s) => (s.style.display = "none")); // Ändert die Darstellung des ausgewählten Elements.
+    document.getElementById(id).style.display = "block"; // Ändert die Darstellung des ausgewählten Elements.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
 // ************ Render User Table *****************
-function showUserTable() {
-    showSection('user');
+function showUserTable() { // Definiert die Funktion „showUserTable“ und ihren Ablauf.
+    showSection('user'); // Ruft „showSection“ mit den angegebenen Argumenten auf.
     // Initiales Laden
-    fetch('/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ action: 'get_table_benutzer' })
-    })
-        .then(response => response.json())
-        .then(data => {
-            userData = data;
-            console.log("Userdaten gelesen", data);
-            const section = document.querySelector('#user');
-            section.innerHTML = '';
-            const heading = document.createElement('h2');
-            heading.textContent = `Benutzer (${data.length})`;
-            heading.style.display = "inline-block";
-            section.appendChild(heading);
+    fetch('/admin', { // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+        method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, // Setzt die HTTP-Header der Anfrage.
+        body: new URLSearchParams({ action: 'get_table_benutzer' }) // Übergibt den serialisierten Inhalt im Anfragekörper.
+    }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        .then(response => response.json()) // Liest die Nutzdaten aus der HTTP-Antwort.
+        .then(data => { // Ruft „.then“ mit den angegebenen Argumenten auf.
+            userData = data; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            console.log("Userdaten gelesen", data); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+            const section = document.querySelector('#user'); // Wählt das benötigte DOM-Element aus und speichert es in „section“.
+            section.innerHTML = ''; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            const heading = document.createElement('h2'); // Speichert den aus „document.createElement('h2')“ berechneten Wert in „heading“.
+            heading.textContent = `Benutzer (${data.length})`; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            heading.style.display = "inline-block"; // Ändert die Darstellung des ausgewählten Elements.
+            section.appendChild(heading); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
             // Button um CSV herunterzuladen
-            const csvbutton = document.createElement('Button');
-            csvbutton.textContent = "CSV-Download";
+            const csvbutton = document.createElement('Button'); // Speichert den aus „document.createElement('Button')“ berechneten Wert in „csvbutton“.
+            csvbutton.textContent = "CSV-Download"; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
             csvbutton.style.margin = "0px 5px 0px 20px"; // oben-rechts-unten-links
-            csvbutton.addEventListener("click", () => downloadCSV(userData));
-            section.appendChild(csvbutton);
+            csvbutton.addEventListener("click", () => downloadCSV(userData)); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+            section.appendChild(csvbutton); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
             // Button um neuen User anzulegen
-            const newbutton = document.createElement('Button');
-            newbutton.textContent = "Neuer Nutzer";
+            const newbutton = document.createElement('Button'); // Speichert den aus „document.createElement('Button')“ berechneten Wert in „newbutton“.
+            newbutton.textContent = "Neuer Nutzer"; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
             newbutton.style.margin = "0px 0px"; //oben/unten - links/rechts
-            newbutton.addEventListener("click", () => showSection('adduser'));
-            section.appendChild(newbutton);
+            newbutton.addEventListener("click", () => showSection('adduser')); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+            section.appendChild(newbutton); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
             // Seitendarstellungskontrolle
             // Alle alten Divs paginationcontrol löschen - sollte maximal eins sein
-            document.querySelectorAll('div#paginationControls').forEach(el => el.remove());
-            const controls = document.createElement('div');
-            controls.id = 'paginationControls';
-            section.appendChild(controls);
+            document.querySelectorAll('div#paginationControls').forEach(el => el.remove()); // Entfernt das Element aus dem DOM.
+            const controls = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „controls“.
+            controls.id = 'paginationControls'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            section.appendChild(controls); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
             // Tabelle für die Daten
-            const stable = document.createElement('table');
-            stable.id = 'userTable';
-            section.appendChild(stable);
+            const stable = document.createElement('table'); // Speichert den aus „document.createElement('table')“ berechneten Wert in „stable“.
+            stable.id = 'userTable'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            section.appendChild(stable); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
             // Bereich für den Datenimport
-            section.appendChild(document.createElement('hr'));
-            const importInfo = document.createElement('p');
-            importInfo.style.cssText = 'font-size:0.9rem;color:#555;max-width:600px;';
+            section.appendChild(document.createElement('hr')); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            const importInfo = document.createElement('p'); // Speichert den aus „document.createElement('p')“ berechneten Wert in „import info“.
+            importInfo.style.cssText = 'font-size:0.9rem;color:#555;max-width:600px;'; // Ändert die Darstellung des ausgewählten Elements.
             importInfo.innerHTML = `
                 <strong>CSV-Import:</strong> Pflichtfeld ist <code>benutzername</code>.
                 Optional: <code>name</code>, <code>passwort</code>, <code>admin</code> (0 oder 1).<br>
                 Existiert ein Benutzer mit dem Benutzernamen bereits, werden <em>Name</em> und <em>Admin-Status</em> aktualisiert.
                 Das Passwort wird nur geändert, wenn es in der CSV angegeben ist.
                 Fehlt das Passwort bei einem neuen Benutzer, wird ein Zufallspasswort vergeben – bitte anschließend ändern.
-            `;
-            section.appendChild(importInfo);
-            const input = document.createElement('input');
-            input.type = 'file';
-            input.id = 'csvInput';
-            section.appendChild(input);
-            const div = document.createElement('div');
-            div.id = 'csvPreviewContainer';
-            section.appendChild(div);
-            const button = document.createElement('button');
-            button.id = "csvSend";
-            button.innerText = 'Importieren';
-            section.appendChild(button);
-            initCSVImport('#csvInput', '#csvPreviewContainer', '#csvSend', {
-                url: '/admin',
-                action: 'import_benutzer',
-                knownHeaders: ['', 'benutzername', 'name', 'passwort', 'admin'],
-                importLabel: 'Benutzer',
-                onSuccess: () => showUserTable()
-            });
-            renderTable(userData, 'userTable', ['id', 'name', 'benutzername', 'admin'], { 'Del': delUser, 'Edit': editUser });
-        })
-        .catch(error => {
-            console.error('Fehler beim Abrufen der Schwimmer-Daten:', error);
-        });
-}
+            `; // Beendet die Zuweisung des zuvor aufgebauten Template-Strings.
+            section.appendChild(importInfo); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            const input = document.createElement('input'); // Speichert den aus „document.createElement('input')“ berechneten Wert in „input“.
+            input.type = 'file'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            input.id = 'csvInput'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            section.appendChild(input); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            const div = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „div“.
+            div.id = 'csvPreviewContainer'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            section.appendChild(div); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            const button = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „button“.
+            button.id = "csvSend"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            button.innerText = 'Importieren'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            section.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            initCSVImport('#csvInput', '#csvPreviewContainer', '#csvSend', { // Ruft „initCSVImport“ mit den angegebenen Argumenten auf.
+                url: '/admin', // Setzt das Objektfeld „url“ auf den angegebenen Wert ('/admin').
+                action: 'import_benutzer', // Legt die auszuführende Aktion fest.
+                knownHeaders: ['', 'benutzername', 'name', 'passwort', 'admin'], // Setzt das Objektfeld „knownHeaders“ auf den angegebenen Wert (['', 'benutzername', 'name', 'passwo).
+                importLabel: 'Benutzer', // Setzt das Objektfeld „importLabel“ auf den angegebenen Wert ('Benutzer').
+                onSuccess: () => showUserTable() // Setzt das Objektfeld „onSuccess“ auf den angegebenen Wert (() => showUserTable()).
+            }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            renderTable(userData, 'userTable', ['id', 'name', 'benutzername', 'admin'], { 'Del': delUser, 'Edit': editUser }); // Ruft „renderTable“ mit den angegebenen Argumenten auf.
+        }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        .catch(error => { // Ruft „.catch“ mit den angegebenen Argumenten auf.
+            console.error('Fehler beim Abrufen der Schwimmer-Daten:', error); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+        }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function editUser(id) {
-    const u = userData.find(u => parseInt(u.id) === parseInt(id));
-    if (!u) return;
+function editUser(id) { // Definiert die Funktion „editUser“ und ihren Ablauf.
+    const u = userData.find(u => parseInt(u.id) === parseInt(id)); // Speichert den aus „userData.find(u => parseInt(u.id) === parseInt(id))“ berechneten Wert in „u“.
+    if (!u) return; // Verzweigt abhängig von der Bedingung „!u) return;“.
 
-    let dlg = document.getElementById('editUserDialog');
-    if (!dlg) {
-        dlg = document.createElement('dialog');
-        dlg.id = 'editUserDialog';
-        dlg.style.cssText = 'padding:1.5rem; min-width:280px; border-radius:6px;';
-        document.body.appendChild(dlg);
-    }
+    let dlg = document.getElementById('editUserDialog'); // Wählt das benötigte DOM-Element aus und speichert es in „dlg“.
+    if (!dlg) { // Verzweigt abhängig von der Bedingung „!dlg“.
+        dlg = document.createElement('dialog'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        dlg.id = 'editUserDialog'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        dlg.style.cssText = 'padding:1.5rem; min-width:280px; border-radius:6px;'; // Ändert die Darstellung des ausgewählten Elements.
+        document.body.appendChild(dlg); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
     dlg.innerHTML = `
         <h3 style="margin-top:0">Benutzer „${u.benutzername}" bearbeiten</h3>
@@ -209,293 +209,293 @@ function editUser(id) {
             <button id="euSave">Speichern</button>
             <button id="euCancel">Abbrechen</button>
         </div>
-    `;
+    `; // Beendet die Zuweisung des zuvor aufgebauten Template-Strings.
 
-    dlg.querySelector('#euCancel').onclick = () => dlg.close();
-    dlg.querySelector('#euSave').onclick = () => {
-        const payload = {
-            action: 'edit_user',
-            id: id,
-            name:   dlg.querySelector('#euName').value.trim(),
-            admin:  dlg.querySelector('#euAdmin').checked ? 1 : 0,
-        };
-        const pw = dlg.querySelector('#euPasswort').value;
-        if (pw) payload.passwort = pw;
+    dlg.querySelector('#euCancel').onclick = () => dlg.close(); // Ruft „dlg.querySelector“ mit den angegebenen Argumenten auf.
+    dlg.querySelector('#euSave').onclick = () => { // Ruft „dlg.querySelector“ mit den angegebenen Argumenten auf.
+        const payload = { // Speichert den aus „{“ berechneten Wert in „payload“.
+            action: 'edit_user', // Legt die auszuführende Aktion fest.
+            id: id, // Setzt das Objektfeld „id“ auf den angegebenen Wert (id).
+            name:   dlg.querySelector('#euName').value.trim(), // Setzt das Objektfeld „name“ auf den angegebenen Wert (dlg.querySelector('#euName').value.t).
+            admin:  dlg.querySelector('#euAdmin').checked ? 1 : 0, // Setzt das Objektfeld „admin“ auf den angegebenen Wert (dlg.querySelector('#euAdmin').checke).
+        }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        const pw = dlg.querySelector('#euPasswort').value; // Wählt das benötigte DOM-Element aus und speichert es in „pw“.
+        if (pw) payload.passwort = pw; // Verzweigt abhängig von der Bedingung „pw) payload.passwort = pw;“.
 
-        fetch('/admin', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        }).then(r => r.text().then(text => {
-            if (r.ok) {
-                Object.assign(u, { name: payload.name, admin: payload.admin });
-                showStatusMessage(`Benutzer ${u.benutzername} gespeichert`, true);
-                dlg.close();
-                renderTable(userData, 'userTable', ['id', 'name', 'benutzername', 'admin'], { 'Del': delUser, 'Edit': editUser });
-            } else {
-                showStatusMessage(`Fehler: ${text}`, false);
-            }
-        }));
-    };
+        fetch('/admin', { // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+            method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+            headers: { 'Content-Type': 'application/json' }, // Setzt die HTTP-Header der Anfrage.
+            body: JSON.stringify(payload), // Übergibt den serialisierten Inhalt im Anfragekörper.
+        }).then(r => r.text().then(text => { // Liest die Nutzdaten aus der HTTP-Antwort.
+            if (r.ok) { // Verzweigt abhängig von der Bedingung „r.ok“.
+                Object.assign(u, { name: payload.name, admin: payload.admin }); // Ruft „Object.assign“ mit den angegebenen Argumenten auf.
+                showStatusMessage(`Benutzer ${u.benutzername} gespeichert`, true); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                dlg.close(); // Ruft „dlg.close“ mit den angegebenen Argumenten auf.
+                renderTable(userData, 'userTable', ['id', 'name', 'benutzername', 'admin'], { 'Del': delUser, 'Edit': editUser }); // Ruft „renderTable“ mit den angegebenen Argumenten auf.
+            } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
+                showStatusMessage(`Fehler: ${text}`, false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+            } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        })); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-    dlg.showModal();
-}
+    dlg.showModal(); // Ruft „dlg.showModal“ mit den angegebenen Argumenten auf.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function delUser(nummer) {
-    if (confirm(`Benutzer ${nummer} wirklich löschen?`)) {
-        fetch('/admin', {
-            method: 'POST',
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                action: "delete_user",
-                nummer: nummer
-            }),
-        })
-            .then(response => response.text().then(text => {
-                if (response.ok) {
-                    showStatusMessage(`Benutzer ${nummer} gelöscht`, true);
-                    showUserTable();
-                } else {
-                    showStatusMessage(`Fehler beim Löschen:\n${text}`, false);
-                }
-            }))
-            .catch(error => {
-                showStatusMessage(`Netzwerkfehler: ${error}`, false);
-                console.error('Netzwerkfehler:', error);
-            });
-    }
-}
+function delUser(nummer) { // Definiert die Funktion „delUser“ und ihren Ablauf.
+    if (confirm(`Benutzer ${nummer} wirklich löschen?`)) { // Verzweigt abhängig von der Bedingung „confirm(`Benutzer ${nummer} wirklich löschen?`)“.
+        fetch('/admin', { // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+            method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+            headers: { "Content-Type": "application/json" }, // Setzt die HTTP-Header der Anfrage.
+            body: JSON.stringify({ // Übergibt den serialisierten Inhalt im Anfragekörper.
+                action: "delete_user", // Legt die auszuführende Aktion fest.
+                nummer: nummer // Setzt das Objektfeld „nummer“ auf den angegebenen Wert (nummer).
+            }), // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            .then(response => response.text().then(text => { // Liest die Nutzdaten aus der HTTP-Antwort.
+                if (response.ok) { // Verzweigt abhängig von der Bedingung „response.ok“.
+                    showStatusMessage(`Benutzer ${nummer} gelöscht`, true); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                    showUserTable(); // Ruft „showUserTable“ mit den angegebenen Argumenten auf.
+                } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
+                    showStatusMessage(`Fehler beim Löschen:\n${text}`, false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            })) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            .catch(error => { // Ruft „.catch“ mit den angegebenen Argumenten auf.
+                showStatusMessage(`Netzwerkfehler: ${error}`, false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                console.error('Netzwerkfehler:', error); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+            }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
 
 
 // ***************** Render Client Table ***************************
-function showClientTable() {
-    fetchAndFillTable('client', 'clientTable', 'get_table_clients', 'Clients');
-}
+function showClientTable() { // Definiert die Funktion „showClientTable“ und ihren Ablauf.
+    fetchAndFillTable('client', 'clientTable', 'get_table_clients', 'Clients'); // Ruft „fetchAndFillTable“ mit den angegebenen Argumenten auf.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
 // ************ Render Swimmer Table *****************
-function showSwimmerTable() {
-    showSection('swimmer');
+function showSwimmerTable() { // Definiert die Funktion „showSwimmerTable“ und ihren Ablauf.
+    showSection('swimmer'); // Ruft „showSection“ mit den angegebenen Argumenten auf.
     // Initiales Laden
-    fetch('/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ action: 'get_table_swimmer' })
-    })
-        .then(response => response.json())
-        .then(data => {
-            swimmerData = data;
-            console.log("Schwimmerdaten gelesen", data);
-            const section = document.querySelector('#swimmer');
-            section.innerHTML = '';
-            const heading = document.createElement('h2');
-            heading.textContent = `Schwimmer (${data.length})`;
-            heading.style.display = "inline-block";
-            section.appendChild(heading);
+    fetch('/admin', { // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+        method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, // Setzt die HTTP-Header der Anfrage.
+        body: new URLSearchParams({ action: 'get_table_swimmer' }) // Übergibt den serialisierten Inhalt im Anfragekörper.
+    }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        .then(response => response.json()) // Liest die Nutzdaten aus der HTTP-Antwort.
+        .then(data => { // Ruft „.then“ mit den angegebenen Argumenten auf.
+            swimmerData = data; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            console.log("Schwimmerdaten gelesen", data); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+            const section = document.querySelector('#swimmer'); // Wählt das benötigte DOM-Element aus und speichert es in „section“.
+            section.innerHTML = ''; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            const heading = document.createElement('h2'); // Speichert den aus „document.createElement('h2')“ berechneten Wert in „heading“.
+            heading.textContent = `Schwimmer (${data.length})`; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            heading.style.display = "inline-block"; // Ändert die Darstellung des ausgewählten Elements.
+            section.appendChild(heading); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
             // Button um CSV herunterzuladen
-            const csvbutton = document.createElement('Button');
-            csvbutton.textContent = "CSV";
-            csvbutton.style.margin = "0px 20px";
-            csvbutton.addEventListener("click", () => downloadCSV(swimmerData, ["nummer", "vorname", "nachname", "istKind", "gruppe", "bahnanzahl"]));
-            section.appendChild(csvbutton);
+            const csvbutton = document.createElement('Button'); // Speichert den aus „document.createElement('Button')“ berechneten Wert in „csvbutton“.
+            csvbutton.textContent = "CSV"; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            csvbutton.style.margin = "0px 20px"; // Ändert die Darstellung des ausgewählten Elements.
+            csvbutton.addEventListener("click", () => downloadCSV(swimmerData, ["nummer", "vorname", "nachname", "istKind", "gruppe", "bahnanzahl"])); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+            section.appendChild(csvbutton); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
             // Filter
-            const filterWrap = document.createElement('div');
-            filterWrap.style.margin = '8px 0';
-            const filterLabel = document.createElement('label');
-            filterLabel.textContent = 'Filter: ';
-            const filterInput = document.createElement('input');
-            filterInput.type = 'text';
-            filterInput.id = 'swimmerFilter';
-            filterInput.placeholder = 'Vorname, Nachname oder Gruppe…';
-            filterInput.style.width = '220px';
-            filterWrap.appendChild(filterLabel);
-            filterWrap.appendChild(filterInput);
-            section.appendChild(filterWrap);
+            const filterWrap = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „filter wrap“.
+            filterWrap.style.margin = '8px 0'; // Ändert die Darstellung des ausgewählten Elements.
+            const filterLabel = document.createElement('label'); // Speichert den aus „document.createElement('label')“ berechneten Wert in „filter label“.
+            filterLabel.textContent = 'Filter: '; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            const filterInput = document.createElement('input'); // Speichert den aus „document.createElement('input')“ berechneten Wert in „filter input“.
+            filterInput.type = 'text'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            filterInput.id = 'swimmerFilter'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            filterInput.placeholder = 'Vorname, Nachname oder Gruppe…'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            filterInput.style.width = '220px'; // Ändert die Darstellung des ausgewählten Elements.
+            filterWrap.appendChild(filterLabel); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            filterWrap.appendChild(filterInput); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            section.appendChild(filterWrap); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
             // Seitendarstellungskontrolle
             // Alle alten Divs paginationcontrol löschen - sollte maximal eins sein
-            document.querySelectorAll('div#paginationControls').forEach(el => el.remove());
-            const controls = document.createElement('div');
-            controls.id = 'paginationControls';
-            section.appendChild(controls);
+            document.querySelectorAll('div#paginationControls').forEach(el => el.remove()); // Entfernt das Element aus dem DOM.
+            const controls = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „controls“.
+            controls.id = 'paginationControls'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            section.appendChild(controls); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
             // Tabelle für die Daten
-            const stable = document.createElement('table');
-            stable.id = 'swimmerTable';
-            section.appendChild(stable);
+            const stable = document.createElement('table'); // Speichert den aus „document.createElement('table')“ berechneten Wert in „stable“.
+            stable.id = 'swimmerTable'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            section.appendChild(stable); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
             // Bereich für den Datenimport
-            section.appendChild(document.createElement('hr'));
-            const importInfo = document.createElement('p');
-            importInfo.style.cssText = 'font-size:0.9rem;color:#555;margin:6px 0 10px;';
-            importInfo.innerHTML =
-                '<strong>CSV-Import:</strong> Spalten der Datei werden im nächsten Schritt den Datenbankfeldern zugeordnet. ' +
-                'Pflichtfeld ist <em>nummer</em>. ' +
-                'Felder ohne Zuordnung (Ignorieren) bleiben unverändert.<br>' +
-                'Existiert ein Schwimmer mit der Nummer bereits, werden nur Name, Gruppe und Kind-Flag aktualisiert — ' +
-                'geschwommene Bahnen und der Aktiv-Status bleiben erhalten.';
-            section.appendChild(importInfo);
-            const input = document.createElement('input');
-            input.type = 'file';
-            input.id = 'csvInput';
-            section.appendChild(input);
-            const div = document.createElement('div');
-            div.id = 'csvPreviewContainer';
-            section.appendChild(div);
-            const button = document.createElement('button');
-            button.id = "csvSend";
-            button.innerText = 'Importieren';
-            section.appendChild(button);
-            initCSVImport('#csvInput', '#csvPreviewContainer', '#csvSend', { url: '/admin',
-                action: 'import_schwimmer',
-                knownHeaders: ['', 'nummer', 'vorname', 'nachname', 'istKind', 'istErw', 'gruppe'],
-                importLabel: 'Schwimmer',
-                onSuccess: () => showSwimmerTable()
-            });
+            section.appendChild(document.createElement('hr')); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            const importInfo = document.createElement('p'); // Speichert den aus „document.createElement('p')“ berechneten Wert in „import info“.
+            importInfo.style.cssText = 'font-size:0.9rem;color:#555;margin:6px 0 10px;'; // Ändert die Darstellung des ausgewählten Elements.
+            importInfo.innerHTML = // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                '<strong>CSV-Import:</strong> Spalten der Datei werden im nächsten Schritt den Datenbankfeldern zugeordnet. ' + // Fügt diesen Textabschnitt in den mehrzeiligen Beschreibungstext ein.
+                'Pflichtfeld ist <em>nummer</em>. ' + // Fügt diesen Textabschnitt in den mehrzeiligen Beschreibungstext ein.
+                'Felder ohne Zuordnung (Ignorieren) bleiben unverändert.<br>' + // Fügt diesen Textabschnitt in den mehrzeiligen Beschreibungstext ein.
+                'Existiert ein Schwimmer mit der Nummer bereits, werden nur Name, Gruppe und Kind-Flag aktualisiert — ' + // Fügt diesen Textabschnitt in den mehrzeiligen Beschreibungstext ein.
+                'geschwommene Bahnen und der Aktiv-Status bleiben erhalten.'; // Fügt diesen Textabschnitt in den mehrzeiligen Beschreibungstext ein.
+            section.appendChild(importInfo); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            const input = document.createElement('input'); // Speichert den aus „document.createElement('input')“ berechneten Wert in „input“.
+            input.type = 'file'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            input.id = 'csvInput'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            section.appendChild(input); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            const div = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „div“.
+            div.id = 'csvPreviewContainer'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            section.appendChild(div); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            const button = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „button“.
+            button.id = "csvSend"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            button.innerText = 'Importieren'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            section.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            initCSVImport('#csvInput', '#csvPreviewContainer', '#csvSend', { url: '/admin', // Ruft „initCSVImport“ mit den angegebenen Argumenten auf.
+                action: 'import_schwimmer', // Legt die auszuführende Aktion fest.
+                knownHeaders: ['', 'nummer', 'vorname', 'nachname', 'istKind', 'istErw', 'gruppe'], // Setzt das Objektfeld „knownHeaders“ auf den angegebenen Wert (['', 'nummer', 'vorname', 'nachname').
+                importLabel: 'Schwimmer', // Setzt das Objektfeld „importLabel“ auf den angegebenen Wert ('Schwimmer').
+                onSuccess: () => showSwimmerTable() // Setzt das Objektfeld „onSuccess“ auf den angegebenen Wert (() => showSwimmerTable()).
+            }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-            const swimmerHeader = ['nummer', 'vorname', 'nachname', 'istKind', 'gruppe', 'bahnanzahl', 'auf_bahn', 'aktiv'];
-            const swimmerAktionen = { 'Del': deleteSwimmer, 'Edit': editSwimmer };
+            const swimmerHeader = ['nummer', 'vorname', 'nachname', 'istKind', 'gruppe', 'bahnanzahl', 'auf_bahn', 'aktiv']; // Speichert den aus „['nummer', 'vorname', 'nachname', 'istKind', 'gruppe', 'bahnanzahl',“ berechneten Wert in „swimmer header“.
+            const swimmerAktionen = { 'Del': deleteSwimmer, 'Edit': editSwimmer }; // Speichert den aus „{ 'Del': deleteSwimmer, 'Edit': editSwimmer }“ berechneten Wert in „swimmer aktionen“.
 
-            function applySwimmerFilter() {
-                const term = filterInput.value.trim().toLowerCase();
-                const filtered = term
-                    ? swimmerData.filter(s =>
-                        ['vorname', 'nachname', 'gruppe'].some(f => (s[f] ?? '').toLowerCase().includes(term)))
-                    : swimmerData;
-                tableCurrentPage = 1;
-                renderTable(filtered, 'swimmerTable', swimmerHeader, swimmerAktionen);
-            }
+            function applySwimmerFilter() { // Definiert die Funktion „applySwimmerFilter“ und ihren Ablauf.
+                const term = filterInput.value.trim().toLowerCase(); // Speichert den aus „filterInput.value.trim().toLowerCase()“ berechneten Wert in „term“.
+                const filtered = term // Speichert den aus „term“ berechneten Wert in „filtered“.
+                    ? swimmerData.filter(s => // Behält nur die Elemente bei, die das Filterkriterium erfüllen.
+                        ['vorname', 'nachname', 'gruppe'].some(f => (s[f] ?? '').toLowerCase().includes(term))) // Fügt der Liste den nächsten Eintrag hinzu.
+                    : swimmerData; // Verwendet die ungefilterten Schwimmerdaten als Alternative.
+                tableCurrentPage = 1; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                renderTable(filtered, 'swimmerTable', swimmerHeader, swimmerAktionen); // Ruft „renderTable“ mit den angegebenen Argumenten auf.
+            } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-            filterInput.addEventListener('input', applySwimmerFilter);
-            renderTable(swimmerData, 'swimmerTable', swimmerHeader, swimmerAktionen);
-        })
-        .catch(error => {
-            console.error('Fehler beim Abrufen der Schwimmer-Daten:', error);
-        });
-}
+            filterInput.addEventListener('input', applySwimmerFilter); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+            renderTable(swimmerData, 'swimmerTable', swimmerHeader, swimmerAktionen); // Ruft „renderTable“ mit den angegebenen Argumenten auf.
+        }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        .catch(error => { // Ruft „.catch“ mit den angegebenen Argumenten auf.
+            console.error('Fehler beim Abrufen der Schwimmer-Daten:', error); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+        }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function capitalizeFirstLetter(str) {
-  return str.charAt(0).toUpperCase() + str.slice(1);
-}
+function capitalizeFirstLetter(str) { // Definiert die Funktion „capitalizeFirstLetter“ und ihren Ablauf.
+  return str.charAt(0).toUpperCase() + str.slice(1); // Gibt str.charAt(0).toUpperCase() + str.slice(1) an den Aufrufer zurück.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
 
-function renderTable(data, table_id, header = ['nummer', 'name', 'bahnanzahl', 'auf_bahn', 'aktiv'], aktionen = {}) {
-    const table = document.getElementById(table_id);
+function renderTable(data, table_id, header = ['nummer', 'name', 'bahnanzahl', 'auf_bahn', 'aktiv'], aktionen = {}) { // Definiert die Funktion „renderTable“ und ihren Ablauf.
+    const table = document.getElementById(table_id); // Wählt das benötigte DOM-Element aus und speichert es in „table“.
     table.innerHTML = ''; // Erst mal löschen
-    table.style.margin = '5px auto';
+    table.style.margin = '5px auto'; // Ändert die Darstellung des ausgewählten Elements.
 
-    console.log(`Aktionen: ${aktionen}`);
+    console.log(`Aktionen: ${aktionen}`); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
 
     // Tabellen-Header erzeugen
-    const headerRow = document.createElement('tr');
-    header.concat((Object.keys(aktionen).length > 0 ? ['Aktionen'] : [])).forEach(key => {
-        const th = document.createElement('th');
-        th.textContent = capitalizeFirstLetter(key);
-        headerRow.appendChild(th);
-    });
-    table.appendChild(headerRow);
+    const headerRow = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „header row“.
+    header.concat((Object.keys(aktionen).length > 0 ? ['Aktionen'] : [])).forEach(key => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+        const th = document.createElement('th'); // Speichert den aus „document.createElement('th')“ berechneten Wert in „th“.
+        th.textContent = capitalizeFirstLetter(key); // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+        headerRow.appendChild(th); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    table.appendChild(headerRow); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
     // Daten sortieren
-    const sorted = [...data].sort((a, b) => parseInt(a.nummer) - parseInt(b.nummer));
+    const sorted = [...data].sort((a, b) => parseInt(a.nummer) - parseInt(b.nummer)); // Speichert den aus „[...data].sort((a, b) => parseInt(a.nummer) - parseInt(b.nummer))“ berechneten Wert in „sorted“.
 
     // Seitenanzahl
-    const totalPages = tableRowsPerPage === 0 ? 1 : Math.ceil(data.length / tableRowsPerPage);
-    tableCurrentPage = Math.min(tableCurrentPage, totalPages)
-    const start = (tableCurrentPage - 1) * tableRowsPerPage;
-    const pageData = tableRowsPerPage === 0 ? sorted : sorted.slice(start, start + tableRowsPerPage);
+    const totalPages = tableRowsPerPage === 0 ? 1 : Math.ceil(data.length / tableRowsPerPage); // Speichert den aus „tableRowsPerPage === 0 ? 1 : Math.ceil(data.length / tableRowsPerPag“ berechneten Wert in „total pages“.
+    tableCurrentPage = Math.min(tableCurrentPage, totalPages) // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    const start = (tableCurrentPage - 1) * tableRowsPerPage; // Speichert den aus „(tableCurrentPage - 1) * tableRowsPerPage“ berechneten Wert in „start“.
+    const pageData = tableRowsPerPage === 0 ? sorted : sorted.slice(start, start + tableRowsPerPage); // Speichert den aus „tableRowsPerPage === 0 ? sorted : sorted.slice(start, start + tableR“ berechneten Wert in „page data“.
 
-    pageData.forEach(entry => {
+    pageData.forEach(entry => { // Wendet die angegebene Verarbeitung auf jedes Element an.
         //console.log("Entry",entry);
-        const row = document.createElement('tr');
+        const row = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „row“.
         // Zellen erstellen
-        header.forEach(key => {
-            const td = document.createElement('td');
-            const val = entry[key] ? entry[key] : (entry[key] == 0 ? '0' : '');
-            td.style.whiteSpace = 'nowrap';
-            if (table_id === 'swimmerTable' && key === 'nummer') {
-                const link = document.createElement('a');
-                link.textContent = schwimmerNrLen > 0 ? String(val).padStart(schwimmerNrLen, '0') : val;
-                link.href = '#';
-                link.style.cssText = 'cursor:pointer;color:#0066cc;';
-                link.addEventListener('click', e => { e.preventDefault(); showSchwimmerLog(val); });
-                td.appendChild(link);
-            } else {
-                td.textContent = val;
-            }
-            row.appendChild(td);
-        });
+        header.forEach(key => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+            const td = document.createElement('td'); // Speichert den aus „document.createElement('td')“ berechneten Wert in „td“.
+            const val = entry[key] ? entry[key] : (entry[key] == 0 ? '0' : ''); // Speichert den aus „entry[key] ? entry[key] : (entry[key] == 0 ? '0' : '')“ berechneten Wert in „val“.
+            td.style.whiteSpace = 'nowrap'; // Ändert die Darstellung des ausgewählten Elements.
+            if (table_id === 'swimmerTable' && key === 'nummer') { // Verzweigt abhängig von der Bedingung „table_id === 'swimmerTable' && key === 'nummer'“.
+                const link = document.createElement('a'); // Speichert den aus „document.createElement('a')“ berechneten Wert in „link“.
+                link.textContent = schwimmerNrLen > 0 ? String(val).padStart(schwimmerNrLen, '0') : val; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                link.href = '#'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                link.style.cssText = 'cursor:pointer;color:#0066cc;'; // Ändert die Darstellung des ausgewählten Elements.
+                link.addEventListener('click', e => { e.preventDefault(); showSchwimmerLog(val); }); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+                td.appendChild(link); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
+                td.textContent = val; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            row.appendChild(td); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+        }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
         // Aktionen
-        if (Object.keys(aktionen).length > 0) {
-            console.log("Creating Aktion TD");
-            const actionTd = document.createElement('td');
-            actionTd.style.whiteSpace = 'nowrap';
-            for (const [key, value] of Object.entries(aktionen)) {
-                const delBtn = document.createElement('button');
-                delBtn.textContent = key;
-                delBtn.onclick = () => value(entry[header[0].toLowerCase()]);
-                actionTd.appendChild(delBtn);
-            }
-            row.appendChild(actionTd);
-        }
+        if (Object.keys(aktionen).length > 0) { // Verzweigt abhängig von der Bedingung „Object.keys(aktionen).length > 0“.
+            console.log("Creating Aktion TD"); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+            const actionTd = document.createElement('td'); // Speichert den aus „document.createElement('td')“ berechneten Wert in „action td“.
+            actionTd.style.whiteSpace = 'nowrap'; // Ändert die Darstellung des ausgewählten Elements.
+            for (const [key, value] of Object.entries(aktionen)) { // Durchläuft die Elemente oder Werte des angegebenen Bereichs.
+                const delBtn = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „del btn“.
+                delBtn.textContent = key; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                delBtn.onclick = () => value(entry[header[0].toLowerCase()]); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                actionTd.appendChild(delBtn); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            row.appendChild(actionTd); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+        } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-        table.appendChild(row);
-    });
+        table.appendChild(row); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-    renderPaginationControls(data, table_id, header, aktionen);
-}
+    renderPaginationControls(data, table_id, header, aktionen); // Ruft „renderPaginationControls“ mit den angegebenen Argumenten auf.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
 
-function renderPaginationControls(data, table_id, header, aktionen = {}) {
-    const controls = document.getElementById('paginationControls');
-    controls.innerHTML = '';
-    const totalPages = tableRowsPerPage === 0 ? 1 : Math.ceil(data.length / tableRowsPerPage);
+function renderPaginationControls(data, table_id, header, aktionen = {}) { // Definiert die Funktion „renderPaginationControls“ und ihren Ablauf.
+    const controls = document.getElementById('paginationControls'); // Wählt das benötigte DOM-Element aus und speichert es in „controls“.
+    controls.innerHTML = ''; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    const totalPages = tableRowsPerPage === 0 ? 1 : Math.ceil(data.length / tableRowsPerPage); // Speichert den aus „tableRowsPerPage === 0 ? 1 : Math.ceil(data.length / tableRowsPerPag“ berechneten Wert in „total pages“.
 
-    const back = document.createElement('button');
-    back.textContent = 'Zurück';
-    back.disabled = tableCurrentPage === 1;
-    back.onclick = () => { tableCurrentPage--; renderTable(data, table_id, header, aktionen); };
+    const back = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „back“.
+    back.textContent = 'Zurück'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    back.disabled = tableCurrentPage === 1; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    back.onclick = () => { tableCurrentPage--; renderTable(data, table_id, header, aktionen); }; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
 
-    const next = document.createElement('button');
-    next.textContent = 'Weiter';
-    next.disabled = tableCurrentPage === totalPages;
-    next.onclick = () => { tableCurrentPage++; renderTable(data, table_id, header, aktionen); };
+    const next = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „next“.
+    next.textContent = 'Weiter'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    next.disabled = tableCurrentPage === totalPages; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    next.onclick = () => { tableCurrentPage++; renderTable(data, table_id, header, aktionen); }; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
 
-    const label = document.createElement('span');
-    label.innerText = 'Einträge pro Seite:';
-    label.style.marginLeft = '20px';
+    const label = document.createElement('span'); // Speichert den aus „document.createElement('span')“ berechneten Wert in „label“.
+    label.innerText = 'Einträge pro Seite:'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    label.style.marginLeft = '20px'; // Ändert die Darstellung des ausgewählten Elements.
 
-    const select = document.createElement('select');
-    select.style.margin = '0px 20px 0px 0px';
-    [10, 20, 50, 0].forEach(size => {
-        const option = document.createElement('option');
-        option.value = size;
-        option.textContent = size === 0 ? 'Alle' : size;
-        if (tableRowsPerPage === size) option.selected = true;
-        select.appendChild(option);
-    });
-    select.onchange = (e) => {
-        tableRowsPerPage = parseInt(e.target.value);
-        tableCurrentPage = 1;
-        renderTable(data, table_id, header, aktionen);
-    };
+    const select = document.createElement('select'); // Speichert den aus „document.createElement('select')“ berechneten Wert in „select“.
+    select.style.margin = '0px 20px 0px 0px'; // Ändert die Darstellung des ausgewählten Elements.
+    [10, 20, 50, 0].forEach(size => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+        const option = document.createElement('option'); // Speichert den aus „document.createElement('option')“ berechneten Wert in „option“.
+        option.value = size; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        option.textContent = size === 0 ? 'Alle' : size; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+        if (tableRowsPerPage === size) option.selected = true; // Verzweigt abhängig von der Bedingung „tableRowsPerPage === size) option.selected = true;“.
+        select.appendChild(option); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    select.onchange = (e) => { // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        tableRowsPerPage = parseInt(e.target.value); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        tableCurrentPage = 1; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        renderTable(data, table_id, header, aktionen); // Ruft „renderTable“ mit den angegebenen Argumenten auf.
+    }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-    controls.appendChild(back);
-    controls.appendChild(label);
-    controls.appendChild(select);
-    controls.appendChild(next);
-}
+    controls.appendChild(back); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    controls.appendChild(label); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    controls.appendChild(select); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    controls.appendChild(next); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function editSwimmer(nummer) {
-    const s = swimmerData.find(s => parseInt(s.nummer) === parseInt(nummer));
-    if (!s) return;
+function editSwimmer(nummer) { // Definiert die Funktion „editSwimmer“ und ihren Ablauf.
+    const s = swimmerData.find(s => parseInt(s.nummer) === parseInt(nummer)); // Speichert den aus „swimmerData.find(s => parseInt(s.nummer) === parseInt(nummer))“ berechneten Wert in „s“.
+    if (!s) return; // Verzweigt abhängig von der Bedingung „!s) return;“.
 
     // Dialog einmalig anlegen oder wiederverwenden
-    let dlg = document.getElementById('editSwimmerDialog');
-    if (!dlg) {
-        dlg = document.createElement('dialog');
-        dlg.id = 'editSwimmerDialog';
-        dlg.style.cssText = 'padding:1.5rem; min-width:280px; border-radius:6px;';
-        document.body.appendChild(dlg);
-    }
+    let dlg = document.getElementById('editSwimmerDialog'); // Wählt das benötigte DOM-Element aus und speichert es in „dlg“.
+    if (!dlg) { // Verzweigt abhängig von der Bedingung „!dlg“.
+        dlg = document.createElement('dialog'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        dlg.id = 'editSwimmerDialog'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        dlg.style.cssText = 'padding:1.5rem; min-width:280px; border-radius:6px;'; // Ändert die Darstellung des ausgewählten Elements.
+        document.body.appendChild(dlg); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
     dlg.innerHTML = `
         <h3 style="margin-top:0">Schwimmer ${String(s.nummer).padStart(schwimmerNrLen, '0')} bearbeiten</h3>
@@ -515,618 +515,618 @@ function editSwimmer(nummer) {
             <button id="esSave">Speichern</button>
             <button id="esCancel">Abbrechen</button>
         </div>
-    `;
+    `; // Beendet die Zuweisung des zuvor aufgebauten Template-Strings.
 
-    dlg.querySelector('#esCancel').onclick = () => dlg.close();
-    dlg.querySelector('#esSave').onclick = () => {
-        const payload = {
-            action: 'edit_swimmer',
-            nummer: nummer,
-            vorname:  dlg.querySelector('#esVorname').value.trim(),
-            nachname: dlg.querySelector('#esNachname').value.trim(),
-            gruppe:   dlg.querySelector('#esGruppe').value.trim(),
-            istKind:  dlg.querySelector('#esIstKind').checked ? 1 : 0,
-        };
-        fetch('/admin', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-        }).then(r => r.text().then(text => {
-            if (r.ok) {
+    dlg.querySelector('#esCancel').onclick = () => dlg.close(); // Ruft „dlg.querySelector“ mit den angegebenen Argumenten auf.
+    dlg.querySelector('#esSave').onclick = () => { // Ruft „dlg.querySelector“ mit den angegebenen Argumenten auf.
+        const payload = { // Speichert den aus „{“ berechneten Wert in „payload“.
+            action: 'edit_swimmer', // Legt die auszuführende Aktion fest.
+            nummer: nummer, // Setzt das Objektfeld „nummer“ auf den angegebenen Wert (nummer).
+            vorname:  dlg.querySelector('#esVorname').value.trim(), // Setzt das Objektfeld „vorname“ auf den angegebenen Wert (dlg.querySelector('#esVorname').valu).
+            nachname: dlg.querySelector('#esNachname').value.trim(), // Setzt das Objektfeld „nachname“ auf den angegebenen Wert (dlg.querySelector('#esNachname').val).
+            gruppe:   dlg.querySelector('#esGruppe').value.trim(), // Setzt das Objektfeld „gruppe“ auf den angegebenen Wert (dlg.querySelector('#esGruppe').value).
+            istKind:  dlg.querySelector('#esIstKind').checked ? 1 : 0, // Setzt das Objektfeld „istKind“ auf den angegebenen Wert (dlg.querySelector('#esIstKind').chec).
+        }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        fetch('/admin', { // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+            method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+            headers: { 'Content-Type': 'application/json' }, // Setzt die HTTP-Header der Anfrage.
+            body: JSON.stringify(payload), // Übergibt den serialisierten Inhalt im Anfragekörper.
+        }).then(r => r.text().then(text => { // Liest die Nutzdaten aus der HTTP-Antwort.
+            if (r.ok) { // Verzweigt abhängig von der Bedingung „r.ok“.
                 // Lokale Daten aktualisieren
-                Object.assign(s, { vorname: payload.vorname, nachname: payload.nachname,
-                                   gruppe: payload.gruppe, istKind: payload.istKind });
-                showStatusMessage(`Schwimmer ${nummer} gespeichert`, true);
-                dlg.close();
+                Object.assign(s, { vorname: payload.vorname, nachname: payload.nachname, // Ruft „Object.assign“ mit den angegebenen Argumenten auf.
+                                   gruppe: payload.gruppe, istKind: payload.istKind }); // Setzt das Objektfeld „gruppe“ auf den angegebenen Wert (payload.gruppe, istKind: payload.ist).
+                showStatusMessage(`Schwimmer ${nummer} gespeichert`, true); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                dlg.close(); // Ruft „dlg.close“ mit den angegebenen Argumenten auf.
                 // Tabelle neu rendern mit aktuellem Filter
-                const filterInput = document.getElementById('swimmerFilter');
-                const term = filterInput ? filterInput.value.trim().toLowerCase() : '';
-                const filtered = term
-                    ? swimmerData.filter(s => ['vorname','nachname','gruppe'].some(f => (s[f]??'').toLowerCase().includes(term)))
-                    : swimmerData;
-                renderTable(filtered, 'swimmerTable',
-                    ['nummer','vorname','nachname','istKind','gruppe','bahnanzahl','auf_bahn','aktiv'],
-                    { 'Del': deleteSwimmer, 'Edit': editSwimmer });
-            } else {
-                showStatusMessage(`Fehler: ${text}`, false);
-            }
-        }));
-    };
+                const filterInput = document.getElementById('swimmerFilter'); // Wählt das benötigte DOM-Element aus und speichert es in „filter input“.
+                const term = filterInput ? filterInput.value.trim().toLowerCase() : ''; // Speichert den aus „filterInput ? filterInput.value.trim().toLowerCase() : ''“ berechneten Wert in „term“.
+                const filtered = term // Speichert den aus „term“ berechneten Wert in „filtered“.
+                    ? swimmerData.filter(s => ['vorname','nachname','gruppe'].some(f => (s[f]??'').toLowerCase().includes(term))) // Behält nur die Elemente bei, die das Filterkriterium erfüllen.
+                    : swimmerData; // Verwendet die ungefilterten Schwimmerdaten als Alternative.
+                renderTable(filtered, 'swimmerTable', // Ruft „renderTable“ mit den angegebenen Argumenten auf.
+                    ['nummer','vorname','nachname','istKind','gruppe','bahnanzahl','auf_bahn','aktiv'], // Fügt der Liste den nächsten Eintrag hinzu.
+                    { 'Del': deleteSwimmer, 'Edit': editSwimmer }); // Setzt den mehrzeiligen Ausdruck fort: „{ 'Del': deleteSwimmer, 'Edit': editSwimmer });“.
+            } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
+                showStatusMessage(`Fehler: ${text}`, false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+            } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        })); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-    dlg.showModal();
-}
+    dlg.showModal(); // Ruft „dlg.showModal“ mit den angegebenen Argumenten auf.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function deleteSwimmer(nummer) {
-    if (confirm(`Schwimmer ${nummer} wirklich löschen?`)) {
-        fetch('/admin', {
-            method: 'POST',
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                action: "delete_swimmer",
-                nummer: nummer
-            }),
-        })
-            .then(response => response.text().then(text => {
-                if (response.ok) {
-                    showStatusMessage(`Benutzer ${nummer} gelöscht`, true);
-                    showSwimmerTable();
-                } else {
-                    showStatusMessage(`Fehler beim Löschen:\n${text}`, false);
-                }
-            }))
-            .catch(error => {
-                showStatusMessage(`Netzwerkfehler: ${error}`, false);
-                console.error('Netzwerkfehler:', error);
-            });
-    }
-}
+function deleteSwimmer(nummer) { // Definiert die Funktion „deleteSwimmer“ und ihren Ablauf.
+    if (confirm(`Schwimmer ${nummer} wirklich löschen?`)) { // Verzweigt abhängig von der Bedingung „confirm(`Schwimmer ${nummer} wirklich löschen?`)“.
+        fetch('/admin', { // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+            method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+            headers: { "Content-Type": "application/json" }, // Setzt die HTTP-Header der Anfrage.
+            body: JSON.stringify({ // Übergibt den serialisierten Inhalt im Anfragekörper.
+                action: "delete_swimmer", // Legt die auszuführende Aktion fest.
+                nummer: nummer // Setzt das Objektfeld „nummer“ auf den angegebenen Wert (nummer).
+            }), // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            .then(response => response.text().then(text => { // Liest die Nutzdaten aus der HTTP-Antwort.
+                if (response.ok) { // Verzweigt abhängig von der Bedingung „response.ok“.
+                    showStatusMessage(`Benutzer ${nummer} gelöscht`, true); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                    showSwimmerTable(); // Ruft „showSwimmerTable“ mit den angegebenen Argumenten auf.
+                } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
+                    showStatusMessage(`Fehler beim Löschen:\n${text}`, false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            })) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            .catch(error => { // Ruft „.catch“ mit den angegebenen Argumenten auf.
+                showStatusMessage(`Netzwerkfehler: ${error}`, false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                console.error('Netzwerkfehler:', error); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+            }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
 // *****************Ende Swimmer-Tabelle **************
 
 // --- Paginierter State für die Actions-Tabelle ---
-let actionsPage  = 1;
+let actionsPage  = 1; // Speichert den aus „1“ berechneten Wert in „actions page“.
 let actionsLimit = 50; // Einträge pro Seite
 
-function showActionsTable() {
+function showActionsTable() { // Definiert die Funktion „showActionsTable“ und ihren Ablauf.
     actionsPage = 1; // beim Öffnen immer auf Seite 1 (= neueste Einträge)
-    showSection('actions');
-    fetchActionsPage();
-}
+    showSection('actions'); // Ruft „showSection“ mit den angegebenen Argumenten auf.
+    fetchActionsPage(); // Ruft „fetchActionsPage“ mit den angegebenen Argumenten auf.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function fetchActionsPage() {
-    fetch('/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            action: 'get_table_actions_paged',
-            page:   actionsPage,
-            limit:  actionsLimit
-        })
-    })
-    .then(r => r.json())
-    .then(resp => renderActionsTable(resp))
-    .catch(err => console.error('Fehler beim Laden der Actions:', err));
-}
+function fetchActionsPage() { // Definiert die Funktion „fetchActionsPage“ und ihren Ablauf.
+    fetch('/admin', { // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+        method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+        headers: { 'Content-Type': 'application/json' }, // Setzt die HTTP-Header der Anfrage.
+        body: JSON.stringify({ // Übergibt den serialisierten Inhalt im Anfragekörper.
+            action: 'get_table_actions_paged', // Legt die auszuführende Aktion fest.
+            page:   actionsPage, // Setzt das Objektfeld „page“ auf den angegebenen Wert (actionsPage).
+            limit:  actionsLimit // Setzt das Objektfeld „limit“ auf den angegebenen Wert (actionsLimit).
+        }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    .then(r => r.json()) // Liest die Nutzdaten aus der HTTP-Antwort.
+    .then(resp => renderActionsTable(resp)) // Ruft „.then“ mit den angegebenen Argumenten auf.
+    .catch(err => console.error('Fehler beim Laden der Actions:', err)); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-function formatZeitstempel(isoString) {
-    try {
-        const d = new Date(isoString);
-        if (isNaN(d)) return isoString;
-        const tag = WOCHENTAGE[d.getDay()];
-        const zeit = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        return `${tag} ${zeit}`;
-    } catch {
-        return isoString ?? '';
-    }
-}
+const WOCHENTAGE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']; // Speichert den aus „['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']“ berechneten Wert in „wochentage“.
+function formatZeitstempel(isoString) { // Definiert die Funktion „formatZeitstempel“ und ihren Ablauf.
+    try { // Beginnt den Block, dessen Fehler im folgenden catch-Zweig behandelt werden.
+        const d = new Date(isoString); // Ermittelt den aktuellen Zeitpunkt für „d“.
+        if (isNaN(d)) return isoString; // Verzweigt abhängig von der Bedingung „isNaN(d)) return isoString;“.
+        const tag = WOCHENTAGE[d.getDay()]; // Speichert den aus „WOCHENTAGE[d.getDay()]“ berechneten Wert in „tag“.
+        const zeit = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); // Speichert den aus „d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', “ berechneten Wert in „zeit“.
+        return `${tag} ${zeit}`; // Gibt `${tag} ${zeit}` an den Aufrufer zurück.
+    } catch { // Fängt Fehler ab, die im zugehörigen try-Block auftreten.
+        return isoString ?? ''; // Gibt isoString ?? '' an den Aufrufer zurück.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function renderActionsTable({ data, total, page, limit }) {
-    const section = document.getElementById('actions');
-    section.innerHTML = '';
+function renderActionsTable({ data, total, page, limit }) { // Definiert die Funktion „renderActionsTable“ und ihren Ablauf.
+    const section = document.getElementById('actions'); // Wählt das benötigte DOM-Element aus und speichert es in „section“.
+    section.innerHTML = ''; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
 
     // Überschrift mit Gesamtanzahl
-    const heading = document.createElement('h2');
-    const totalPages = Math.ceil(total / limit);
-    heading.textContent = `Aktionen (${total} gesamt) – Seite ${page} / ${totalPages}`;
-    section.appendChild(heading);
+    const heading = document.createElement('h2'); // Speichert den aus „document.createElement('h2')“ berechneten Wert in „heading“.
+    const totalPages = Math.ceil(total / limit); // Speichert den aus „Math.ceil(total / limit)“ berechneten Wert in „total pages“.
+    heading.textContent = `Aktionen (${total} gesamt) – Seite ${page} / ${totalPages}`; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    section.appendChild(heading); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
     // Steuerleiste: Einträge pro Seite + Navigation
-    const controls = document.createElement('div');
-    controls.style.margin = '8px 0';
+    const controls = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „controls“.
+    controls.style.margin = '8px 0'; // Ändert die Darstellung des ausgewählten Elements.
 
-    const selectLabel = document.createElement('span');
-    selectLabel.textContent = 'Einträge pro Seite: ';
-    controls.appendChild(selectLabel);
+    const selectLabel = document.createElement('span'); // Speichert den aus „document.createElement('span')“ berechneten Wert in „select label“.
+    selectLabel.textContent = 'Einträge pro Seite: '; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    controls.appendChild(selectLabel); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    const select = document.createElement('select');
-    select.style.marginRight = '16px';
-    [25, 50, 100, 250].forEach(n => {
-        const opt = document.createElement('option');
-        opt.value = n;
-        opt.textContent = n;
-        if (n === actionsLimit) opt.selected = true;
-        select.appendChild(opt);
-    });
-    select.onchange = e => {
-        actionsLimit = parseInt(e.target.value);
-        actionsPage  = 1;
-        fetchActionsPage();
-    };
-    controls.appendChild(select);
+    const select = document.createElement('select'); // Speichert den aus „document.createElement('select')“ berechneten Wert in „select“.
+    select.style.marginRight = '16px'; // Ändert die Darstellung des ausgewählten Elements.
+    [25, 50, 100, 250].forEach(n => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+        const opt = document.createElement('option'); // Speichert den aus „document.createElement('option')“ berechneten Wert in „opt“.
+        opt.value = n; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        opt.textContent = n; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+        if (n === actionsLimit) opt.selected = true; // Verzweigt abhängig von der Bedingung „n === actionsLimit) opt.selected = true;“.
+        select.appendChild(opt); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    select.onchange = e => { // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        actionsLimit = parseInt(e.target.value); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        actionsPage  = 1; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        fetchActionsPage(); // Ruft „fetchActionsPage“ mit den angegebenen Argumenten auf.
+    }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    controls.appendChild(select); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    const btnPrev = document.createElement('button');
-    btnPrev.textContent = '← Neuer';
-    btnPrev.disabled = page <= 1;
-    btnPrev.onclick = () => { actionsPage--; fetchActionsPage(); };
-    controls.appendChild(btnPrev);
+    const btnPrev = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „btn prev“.
+    btnPrev.textContent = '← Neuer'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    btnPrev.disabled = page <= 1; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    btnPrev.onclick = () => { actionsPage--; fetchActionsPage(); }; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    controls.appendChild(btnPrev); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    const pageInfo = document.createElement('span');
-    pageInfo.textContent = ` Seite ${page} / ${totalPages} `;
-    pageInfo.style.margin = '0 8px';
-    controls.appendChild(pageInfo);
+    const pageInfo = document.createElement('span'); // Speichert den aus „document.createElement('span')“ berechneten Wert in „page info“.
+    pageInfo.textContent = ` Seite ${page} / ${totalPages} `; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    pageInfo.style.margin = '0 8px'; // Ändert die Darstellung des ausgewählten Elements.
+    controls.appendChild(pageInfo); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    const btnNext = document.createElement('button');
-    btnNext.textContent = 'Älter →';
-    btnNext.disabled = page >= totalPages;
-    btnNext.onclick = () => { actionsPage++; fetchActionsPage(); };
-    controls.appendChild(btnNext);
+    const btnNext = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „btn next“.
+    btnNext.textContent = 'Älter →'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    btnNext.disabled = page >= totalPages; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    btnNext.onclick = () => { actionsPage++; fetchActionsPage(); }; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    controls.appendChild(btnNext); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    const jumpLabel = document.createElement('span');
-    jumpLabel.textContent = '  Seite: ';
-    jumpLabel.style.marginLeft = '16px';
-    controls.appendChild(jumpLabel);
+    const jumpLabel = document.createElement('span'); // Speichert den aus „document.createElement('span')“ berechneten Wert in „jump label“.
+    jumpLabel.textContent = '  Seite: '; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    jumpLabel.style.marginLeft = '16px'; // Ändert die Darstellung des ausgewählten Elements.
+    controls.appendChild(jumpLabel); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    const jumpInput = document.createElement('input');
-    jumpInput.type = 'number';
-    jumpInput.min = 1;
-    jumpInput.max = totalPages;
-    jumpInput.value = page;
-    jumpInput.style.cssText = 'width: 60px; margin-right: 4px;';
-    jumpInput.onkeydown = e => {
-        if (e.key === 'Enter') {
-            const target = parseInt(jumpInput.value);
-            if (target >= 1 && target <= totalPages) {
-                actionsPage = target;
-                fetchActionsPage();
-            }
-        }
-    };
-    controls.appendChild(jumpInput);
+    const jumpInput = document.createElement('input'); // Speichert den aus „document.createElement('input')“ berechneten Wert in „jump input“.
+    jumpInput.type = 'number'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    jumpInput.min = 1; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    jumpInput.max = totalPages; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    jumpInput.value = page; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    jumpInput.style.cssText = 'width: 60px; margin-right: 4px;'; // Ändert die Darstellung des ausgewählten Elements.
+    jumpInput.onkeydown = e => { // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        if (e.key === 'Enter') { // Verzweigt abhängig von der Bedingung „e.key === 'Enter'“.
+            const target = parseInt(jumpInput.value); // Liest eine Ganzzahl für „target“ aus der Eingabe.
+            if (target >= 1 && target <= totalPages) { // Verzweigt abhängig von der Bedingung „target >= 1 && target <= totalPages“.
+                actionsPage = target; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                fetchActionsPage(); // Ruft „fetchActionsPage“ mit den angegebenen Argumenten auf.
+            } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    controls.appendChild(jumpInput); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    const btnJump = document.createElement('button');
-    btnJump.textContent = 'Gehe zu';
-    btnJump.onclick = () => {
-        const target = parseInt(jumpInput.value);
-        if (target >= 1 && target <= totalPages) {
-            actionsPage = target;
-            fetchActionsPage();
-        }
-    };
-    controls.appendChild(btnJump);
+    const btnJump = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „btn jump“.
+    btnJump.textContent = 'Gehe zu'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    btnJump.onclick = () => { // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        const target = parseInt(jumpInput.value); // Liest eine Ganzzahl für „target“ aus der Eingabe.
+        if (target >= 1 && target <= totalPages) { // Verzweigt abhängig von der Bedingung „target >= 1 && target <= totalPages“.
+            actionsPage = target; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            fetchActionsPage(); // Ruft „fetchActionsPage“ mit den angegebenen Argumenten auf.
+        } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    controls.appendChild(btnJump); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    section.appendChild(controls);
+    section.appendChild(controls); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
     // Tabelle
-    const table = document.createElement('table');
-    table.style.margin = '5px auto';
-    if (data.length === 0) {
-        table.innerHTML = '<tr><th>Keine Einträge</th></tr>';
-    } else {
-        const headerRow = document.createElement('tr');
-        Object.keys(data[0]).forEach(key => {
-            const th = document.createElement('th');
-            th.textContent = key.charAt(0).toUpperCase() + key.slice(1);
-            headerRow.appendChild(th);
-        });
-        table.appendChild(headerRow);
-        data.forEach(entry => {
-            const row = document.createElement('tr');
-            Object.entries(entry).forEach(([key, value]) => {
-                const td = document.createElement('td');
-                td.classList.add('truncated');
-                td.textContent = key === 'zeitstempel' ? formatZeitstempel(value) : (value ?? '');
-                row.appendChild(td);
-            });
-            table.appendChild(row);
-        });
-    }
-    section.appendChild(table);
-}
+    const table = document.createElement('table'); // Speichert den aus „document.createElement('table')“ berechneten Wert in „table“.
+    table.style.margin = '5px auto'; // Ändert die Darstellung des ausgewählten Elements.
+    if (data.length === 0) { // Verzweigt abhängig von der Bedingung „data.length === 0“.
+        table.innerHTML = '<tr><th>Keine Einträge</th></tr>'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
+        const headerRow = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „header row“.
+        Object.keys(data[0]).forEach(key => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+            const th = document.createElement('th'); // Speichert den aus „document.createElement('th')“ berechneten Wert in „th“.
+            th.textContent = key.charAt(0).toUpperCase() + key.slice(1); // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            headerRow.appendChild(th); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+        }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        table.appendChild(headerRow); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+        data.forEach(entry => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+            const row = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „row“.
+            Object.entries(entry).forEach(([key, value]) => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+                const td = document.createElement('td'); // Speichert den aus „document.createElement('td')“ berechneten Wert in „td“.
+                td.classList.add('truncated'); // Ruft „td.classList.add“ mit den angegebenen Argumenten auf.
+                td.textContent = key === 'zeitstempel' ? formatZeitstempel(value) : (value ?? ''); // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                row.appendChild(td); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            table.appendChild(row); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+        }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    section.appendChild(table); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function showChecksSection() {
-    showSection('checks');
-    const checkSection = document.getElementById('checks');
+function showChecksSection() { // Definiert die Funktion „showChecksSection“ und ihren Ablauf.
+    showSection('checks'); // Ruft „showSection“ mit den angegebenen Argumenten auf.
+    const checkSection = document.getElementById('checks'); // Wählt das benötigte DOM-Element aus und speichert es in „check section“.
     checkSection.innerHTML = ''; // erst leeren 
-    let button = document.createElement('button');
-    button.innerText = "Anzahlen Prüfen";
-    button.addEventListener('click', () => {
-        fetch('/admin', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({ action: 'get_checkAnzahlTable' })
-        })
-            .then(r => r.json())
-            .then(data => {
-                const table = document.getElementById('checkAnzahlenTable');
-                table.innerHTML = '';
-                if (data.length === 0) {
-                    table.innerHTML = '<tr><th>Keine Abweichungen gefunden</th></tr>';
-                    return;
-                }
+    let button = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „button“.
+    button.innerText = "Anzahlen Prüfen"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.addEventListener('click', () => { // Registriert einen Ereignis-Handler für das ausgewählte Element.
+        fetch('/admin', { // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+            method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, // Setzt die HTTP-Header der Anfrage.
+            body: new URLSearchParams({ action: 'get_checkAnzahlTable' }) // Übergibt den serialisierten Inhalt im Anfragekörper.
+        }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            .then(r => r.json()) // Liest die Nutzdaten aus der HTTP-Antwort.
+            .then(data => { // Ruft „.then“ mit den angegebenen Argumenten auf.
+                const table = document.getElementById('checkAnzahlenTable'); // Wählt das benötigte DOM-Element aus und speichert es in „table“.
+                table.innerHTML = ''; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                if (data.length === 0) { // Verzweigt abhängig von der Bedingung „data.length === 0“.
+                    table.innerHTML = '<tr><th>Keine Abweichungen gefunden</th></tr>'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                    return; // Gibt den berechneten Wert an den Aufrufer zurück.
+                } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
                 // "Alle übernehmen"-Button (ggf. alten ersetzen)
-                document.getElementById('checkAllBtn')?.remove();
-                const allBtn = document.createElement('button');
-                allBtn.id = 'checkAllBtn';
-                allBtn.textContent = 'Alle übernehmen';
-                allBtn.style.cssText = 'margin-bottom:8px;';
-                table.insertAdjacentElement('beforebegin', allBtn);
+                document.getElementById('checkAllBtn')?.remove(); // Entfernt das Element aus dem DOM.
+                const allBtn = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „all btn“.
+                allBtn.id = 'checkAllBtn'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                allBtn.textContent = 'Alle übernehmen'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                allBtn.style.cssText = 'margin-bottom:8px;'; // Ändert die Darstellung des ausgewählten Elements.
+                table.insertAdjacentElement('beforebegin', allBtn); // Ruft „table.insertAdjacentElement“ mit den angegebenen Argumenten auf.
 
                 const rowMeta = []; // { entry, row, btn } – für "Alle übernehmen"
 
-                const applyEntry = async (e) => {
-                    const res = await fetch('/admin', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ action: 'edit_swimmer', nummer: e.schwimmerID, bahnanzahl: e.ActionAnzErwartet })
-                    });
-                    return res.ok;
-                };
+                const applyEntry = async (e) => { // Speichert den aus „async (e) => {“ berechneten Wert in „apply entry“.
+                    const res = await fetch('/admin', { // Startet die HTTP-Anfrage und speichert die Antwort in „res“.
+                        method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+                        headers: { 'Content-Type': 'application/json' }, // Setzt die HTTP-Header der Anfrage.
+                        body: JSON.stringify({ action: 'edit_swimmer', nummer: e.schwimmerID, bahnanzahl: e.ActionAnzErwartet }) // Übergibt den serialisierten Inhalt im Anfragekörper.
+                    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                    return res.ok; // Gibt res.ok an den Aufrufer zurück.
+                }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-                const headerRow = document.createElement('tr');
-                [...Object.keys(data[0]), 'Aktion'].forEach(k => {
-                    const th = document.createElement('th');
-                    th.textContent = k.charAt(0).toUpperCase() + k.slice(1);
-                    headerRow.appendChild(th);
-                });
-                table.appendChild(headerRow);
-                data.forEach(entry => {
-                    const row = document.createElement('tr');
-                    Object.values(entry).forEach(value => {
-                        const td = document.createElement('td');
-                        td.textContent = value;
-                        row.appendChild(td);
-                    });
-                    const tdBtn = document.createElement('td');
-                    const btn = document.createElement('button');
-                    btn.textContent = 'Übernehmen';
-                    btn.title = `ActionAnzErwartet (${entry.ActionAnzErwartet}) als Bahnanzahl speichern`;
-                    btn.addEventListener('click', async () => {
-                        if (await applyEntry(entry)) {
-                            row.style.opacity = '0.4';
-                            btn.disabled = true;
-                            showStatusMessage(`Schwimmer ${entry.schwimmerID}: Bahnanzahl auf ${entry.ActionAnzErwartet} gesetzt`);
-                        } else {
-                            showStatusMessage(`Fehler bei Schwimmer ${entry.schwimmerID}`, false);
-                        }
-                    });
-                    rowMeta.push({ entry, row, btn });
-                    tdBtn.appendChild(btn);
-                    row.appendChild(tdBtn);
-                    table.appendChild(row);
-                });
+                const headerRow = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „header row“.
+                [...Object.keys(data[0]), 'Aktion'].forEach(k => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+                    const th = document.createElement('th'); // Speichert den aus „document.createElement('th')“ berechneten Wert in „th“.
+                    th.textContent = k.charAt(0).toUpperCase() + k.slice(1); // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                    headerRow.appendChild(th); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+                }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                table.appendChild(headerRow); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+                data.forEach(entry => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+                    const row = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „row“.
+                    Object.values(entry).forEach(value => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+                        const td = document.createElement('td'); // Speichert den aus „document.createElement('td')“ berechneten Wert in „td“.
+                        td.textContent = value; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                        row.appendChild(td); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+                    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                    const tdBtn = document.createElement('td'); // Speichert den aus „document.createElement('td')“ berechneten Wert in „td btn“.
+                    const btn = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „btn“.
+                    btn.textContent = 'Übernehmen'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                    btn.title = `ActionAnzErwartet (${entry.ActionAnzErwartet}) als Bahnanzahl speichern`; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                    btn.addEventListener('click', async () => { // Registriert einen Ereignis-Handler für das ausgewählte Element.
+                        if (await applyEntry(entry)) { // Verzweigt abhängig von der Bedingung „await applyEntry(entry)“.
+                            row.style.opacity = '0.4'; // Ändert die Darstellung des ausgewählten Elements.
+                            btn.disabled = true; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                            showStatusMessage(`Schwimmer ${entry.schwimmerID}: Bahnanzahl auf ${entry.ActionAnzErwartet} gesetzt`); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                        } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
+                            showStatusMessage(`Fehler bei Schwimmer ${entry.schwimmerID}`, false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                        } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                    rowMeta.push({ entry, row, btn }); // Ruft „rowMeta.push“ mit den angegebenen Argumenten auf.
+                    tdBtn.appendChild(btn); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+                    row.appendChild(tdBtn); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+                    table.appendChild(row); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+                }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-                allBtn.addEventListener('click', async () => {
-                    allBtn.disabled = true;
-                    const results = await Promise.all(rowMeta.map(m => applyEntry(m.entry).then(ok => ({ ...m, ok }))));
-                    const failed = results.filter(r => !r.ok);
-                    results.filter(r => r.ok).forEach(r => { r.row.style.opacity = '0.4'; r.btn.disabled = true; });
-                    if (failed.length === 0) {
-                        showStatusMessage(`Alle ${results.length} Schwimmer aktualisiert`);
-                    } else {
-                        showStatusMessage(`${results.length - failed.length} aktualisiert, ${failed.length} Fehler`, false);
-                    }
-                });
-            });
-    });
-    checkSection.appendChild(button);
-    const info = document.createElement('span');
-    info.innerText = "Gibt Schwimmer aus, bei denen die Anzahlen in Actions nicht denen in der Schwimmer-Tabelle entspricht"
-    checkSection.appendChild(info);
-    let table = document.createElement('table');
-    table.id = "checkAnzahlenTable";
-    checkSection.appendChild(table);
-    checkSection.appendChild(document.createElement('hr'));
-    let heading = document.createElement('h2');
-    heading.innerText = "Korrektur-ADD";
-    checkSection.appendChild(heading);
+                allBtn.addEventListener('click', async () => { // Registriert einen Ereignis-Handler für das ausgewählte Element.
+                    allBtn.disabled = true; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+                    const results = await Promise.all(rowMeta.map(m => applyEntry(m.entry).then(ok => ({ ...m, ok })))); // Speichert den aus „await Promise.all(rowMeta.map(m => applyEntry(m.entry).then(ok => ({“ berechneten Wert in „results“.
+                    const failed = results.filter(r => !r.ok); // Speichert den aus „results.filter(r => !r.ok)“ berechneten Wert in „failed“.
+                    results.filter(r => r.ok).forEach(r => { r.row.style.opacity = '0.4'; r.btn.disabled = true; }); // Ändert die Darstellung des ausgewählten Elements.
+                    if (failed.length === 0) { // Verzweigt abhängig von der Bedingung „failed.length === 0“.
+                        showStatusMessage(`Alle ${results.length} Schwimmer aktualisiert`); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                    } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
+                        showStatusMessage(`${results.length - failed.length} aktualisiert, ${failed.length} Fehler`, false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+                    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    checkSection.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    const info = document.createElement('span'); // Speichert den aus „document.createElement('span')“ berechneten Wert in „info“.
+    info.innerText = "Gibt Schwimmer aus, bei denen die Anzahlen in Actions nicht denen in der Schwimmer-Tabelle entspricht" // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    checkSection.appendChild(info); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    let table = document.createElement('table'); // Speichert den aus „document.createElement('table')“ berechneten Wert in „table“.
+    table.id = "checkAnzahlenTable"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    checkSection.appendChild(table); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    checkSection.appendChild(document.createElement('hr')); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    let heading = document.createElement('h2'); // Speichert den aus „document.createElement('h2')“ berechneten Wert in „heading“.
+    heading.innerText = "Korrektur-ADD"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    checkSection.appendChild(heading); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    const corrForm = document.createElement('div');
-    corrForm.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px;';
+    const corrForm = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „corr form“.
+    corrForm.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px;'; // Ändert die Darstellung des ausgewählten Elements.
 
-    function labeledInput(labelText, type, value, min) {
-        const wrap = document.createElement('label');
-        wrap.style.cssText = 'display:flex;flex-direction:column;font-size:0.9rem;';
-        wrap.textContent = labelText;
-        const inp = document.createElement('input');
-        inp.type = type;
-        inp.value = value;
-        if (min !== undefined) inp.min = min;
-        inp.style.cssText = 'width:6em;padding:4px;margin-top:2px;';
-        wrap.appendChild(inp);
-        return { wrap, inp };
-    }
+    function labeledInput(labelText, type, value, min) { // Definiert die Funktion „labeledInput“ und ihren Ablauf.
+        const wrap = document.createElement('label'); // Speichert den aus „document.createElement('label')“ berechneten Wert in „wrap“.
+        wrap.style.cssText = 'display:flex;flex-direction:column;font-size:0.9rem;'; // Ändert die Darstellung des ausgewählten Elements.
+        wrap.textContent = labelText; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+        const inp = document.createElement('input'); // Speichert den aus „document.createElement('input')“ berechneten Wert in „inp“.
+        inp.type = type; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        inp.value = value; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        if (min !== undefined) inp.min = min; // Verzweigt abhängig von der Bedingung „min !== undefined) inp.min = min;“.
+        inp.style.cssText = 'width:6em;padding:4px;margin-top:2px;'; // Ändert die Darstellung des ausgewählten Elements.
+        wrap.appendChild(inp); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+        return { wrap, inp }; // Gibt { wrap, inp } an den Aufrufer zurück.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-    const { wrap: wNr,   inp: inpNr   } = labeledInput('Schwimmernr.', 'number', '1', '1');
-    const { wrap: wAnz,  inp: inpAnz  } = labeledInput('Anzahl',       'number', '1');
-    const { wrap: wBahn, inp: inpBahn } = labeledInput('Bahnnr.',       'number', '1', '0');
-    const { wrap: wText, inp: inpText } = labeledInput('Kommentar',     'text',   'correction');
-    inpText.style.cssText = 'width:12em;padding:4px;margin-top:2px;';
+    const { wrap: wNr,   inp: inpNr   } = labeledInput('Schwimmernr.', 'number', '1', '1'); // Erstellt die Eingabe samt Beschriftung und speichert beide Elemente.
+    const { wrap: wAnz,  inp: inpAnz  } = labeledInput('Anzahl',       'number', '1'); // Erstellt die Eingabe samt Beschriftung und speichert beide Elemente.
+    const { wrap: wBahn, inp: inpBahn } = labeledInput('Bahnnr.',       'number', '1', '0'); // Erstellt die Eingabe samt Beschriftung und speichert beide Elemente.
+    const { wrap: wText, inp: inpText } = labeledInput('Kommentar',     'text',   'correction'); // Erstellt die Eingabe samt Beschriftung und speichert beide Elemente.
+    inpText.style.cssText = 'width:12em;padding:4px;margin-top:2px;'; // Ändert die Darstellung des ausgewählten Elements.
 
-    const sendBtn = document.createElement('button');
-    sendBtn.textContent = 'ADD senden';
-    sendBtn.style.cssText = 'padding:6px 14px;cursor:pointer;';
-    sendBtn.addEventListener('click', async () => {
-        const nummer = parseInt(inpNr.value);
-        const anzahl = parseInt(inpAnz.value);
-        const bahnnr = parseInt(inpBahn.value);
-        const kommentar = inpText.value.trim() || 'correction';
-        if (isNaN(nummer) || nummer < 1 || isNaN(anzahl) || isNaN(bahnnr)) {
-            showStatusMessage('Ungültige Eingabe', false);
-            return;
-        }
-        try {
-            const response = await fetch('/action', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify([{
-                    kommando: 'ADD',
-                    parameter: [nummer, anzahl, bahnnr, kommentar],
-                    timestamp: new Date().toISOString()
-                }])
-            });
-            const result = await response.json();
-            const status = result?.results?.[0]?.status ?? '?';
-            showStatusMessage(`ADD gesendet — Status: ${status}`, response.ok && status === 'erfolgreich');
-        } catch (err) {
-            showStatusMessage(`Netzwerkfehler: ${err}`, false);
-        }
-    });
+    const sendBtn = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „send btn“.
+    sendBtn.textContent = 'ADD senden'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    sendBtn.style.cssText = 'padding:6px 14px;cursor:pointer;'; // Ändert die Darstellung des ausgewählten Elements.
+    sendBtn.addEventListener('click', async () => { // Registriert einen Ereignis-Handler für das ausgewählte Element.
+        const nummer = parseInt(inpNr.value); // Liest eine Ganzzahl für „nummer“ aus der Eingabe.
+        const anzahl = parseInt(inpAnz.value); // Liest eine Ganzzahl für „anzahl“ aus der Eingabe.
+        const bahnnr = parseInt(inpBahn.value); // Liest eine Ganzzahl für „bahnnr“ aus der Eingabe.
+        const kommentar = inpText.value.trim() || 'correction'; // Speichert den aus „inpText.value.trim() || 'correction'“ berechneten Wert in „kommentar“.
+        if (isNaN(nummer) || nummer < 1 || isNaN(anzahl) || isNaN(bahnnr)) { // Verzweigt abhängig von der Bedingung „isNaN(nummer) || nummer < 1 || isNaN(anzahl) || isNaN(bahnnr)“.
+            showStatusMessage('Ungültige Eingabe', false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+            return; // Gibt den berechneten Wert an den Aufrufer zurück.
+        } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        try { // Beginnt den Block, dessen Fehler im folgenden catch-Zweig behandelt werden.
+            const response = await fetch('/action', { // Startet die HTTP-Anfrage und speichert die Antwort in „response“.
+                method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+                headers: { 'Content-Type': 'application/json' }, // Setzt die HTTP-Header der Anfrage.
+                body: JSON.stringify([{ // Übergibt den serialisierten Inhalt im Anfragekörper.
+                    kommando: 'ADD', // Setzt das Objektfeld „kommando“ auf den angegebenen Wert ('ADD').
+                    parameter: [nummer, anzahl, bahnnr, kommentar], // Übergibt die Parameter der Aktion.
+                    timestamp: new Date().toISOString() // Hängt den aktuellen Zeitpunkt als Zeitstempel an.
+                }]) // Schließt den mehrzeiligen Ausdruck an dieser Stelle.
+            }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            const result = await response.json(); // Liest die JSON-Antwort aus und speichert sie in „result“.
+            const status = result?.results?.[0]?.status ?? '?'; // Speichert den aus „result?.results?.[0]?.status ?? '?'“ berechneten Wert in „status“.
+            showStatusMessage(`ADD gesendet — Status: ${status}`, response.ok && status === 'erfolgreich'); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+        } catch (err) { // Fängt Fehler ab, die im zugehörigen try-Block auftreten.
+            showStatusMessage(`Netzwerkfehler: ${err}`, false); // Ruft „showStatusMessage“ mit den angegebenen Argumenten auf.
+        } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-    corrForm.appendChild(wNr);
-    corrForm.appendChild(wAnz);
-    corrForm.appendChild(wBahn);
-    corrForm.appendChild(wText);
-    corrForm.appendChild(sendBtn);
-    checkSection.appendChild(corrForm);
+    corrForm.appendChild(wNr); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    corrForm.appendChild(wAnz); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    corrForm.appendChild(wBahn); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    corrForm.appendChild(wText); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    corrForm.appendChild(sendBtn); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    checkSection.appendChild(corrForm); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    checkSection.appendChild(document.createElement('hr'));
-    heading = document.createElement('h2');
-    heading.innerText = "ACTIONS importieren (JSON)";
-    checkSection.appendChild(heading);
+    checkSection.appendChild(document.createElement('hr')); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    heading = document.createElement('h2'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    heading.innerText = "ACTIONS importieren (JSON)"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    checkSection.appendChild(heading); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
     // Bereich für die ImportDaten
-    const adiv = document.createElement('div');
-    adiv.id = 'actionsDiv';
-    checkSection.appendChild(adiv);
+    const adiv = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „adiv“.
+    adiv.id = 'actionsDiv'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    checkSection.appendChild(adiv); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
     // Bereich für den Datenimport
-    checkSection.appendChild(document.createElement('hr'));
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.id = 'jsonInput';
-    checkSection.appendChild(input);
-    const div = document.createElement('div');
-    div.id = 'jsonPreviewContainer';
-    checkSection.appendChild(div);
-    button = document.createElement('button');
-    button.id = "jsonSend";
-    button.innerText = 'Importieren';
-    checkSection.appendChild(button);
-    initJSONImport('#jsonInput', '#jsonPreviewContainer', '#jsonSend', { url: '/action'});
+    checkSection.appendChild(document.createElement('hr')); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    const input = document.createElement('input'); // Speichert den aus „document.createElement('input')“ berechneten Wert in „input“.
+    input.type = 'file'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    input.id = 'jsonInput'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    checkSection.appendChild(input); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    const div = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „div“.
+    div.id = 'jsonPreviewContainer'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    checkSection.appendChild(div); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    button = document.createElement('button'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.id = "jsonSend"; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    button.innerText = 'Importieren'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    checkSection.appendChild(button); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    initJSONImport('#jsonInput', '#jsonPreviewContainer', '#jsonSend', { url: '/action'}); // Ruft „initJSONImport“ mit den angegebenen Argumenten auf.
 
-}
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function showViewSection() {
-    showSection('view');
-    const section = document.getElementById('view');
-    section.innerHTML = '';
+function showViewSection() { // Definiert die Funktion „showViewSection“ und ihren Ablauf.
+    showSection('view'); // Ruft „showSection“ mit den angegebenen Argumenten auf.
+    const section = document.getElementById('view'); // Wählt das benötigte DOM-Element aus und speichert es in „section“.
+    section.innerHTML = ''; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
 
-    const heading = document.createElement('h2');
-    heading.textContent = 'View-Seite';
-    section.appendChild(heading);
+    const heading = document.createElement('h2'); // Speichert den aus „document.createElement('h2')“ berechneten Wert in „heading“.
+    heading.textContent = 'View-Seite'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    section.appendChild(heading); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
     // Buttons: View / View2 in neuem Fenster öffnen
-    const btnRow = document.createElement('div');
-    btnRow.style.cssText = 'display: flex; gap: 10px; margin-bottom: 20px;';
-    const openBtn = document.createElement('button');
-    openBtn.textContent = 'View2 in neuem Fenster öffnen';
-    openBtn.style.cssText = 'font-size: 1rem; padding: 8px 16px; cursor: pointer;';
-    openBtn.addEventListener('click', () => window.open('/view2', '_blank'));
-    const openBtn2 = document.createElement('button');
-    openBtn2.textContent = 'View (alt) in neuem Fenster öffnen';
-    openBtn2.style.cssText = 'font-size: 1rem; padding: 8px 16px; cursor: pointer;';
-    openBtn2.addEventListener('click', () => window.open('/view', '_blank'));
-    btnRow.appendChild(openBtn);
-    btnRow.appendChild(openBtn2);
-    section.appendChild(btnRow);
+    const btnRow = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „btn row“.
+    btnRow.style.cssText = 'display: flex; gap: 10px; margin-bottom: 20px;'; // Ändert die Darstellung des ausgewählten Elements.
+    const openBtn = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „open btn“.
+    openBtn.textContent = 'View2 in neuem Fenster öffnen'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    openBtn.style.cssText = 'font-size: 1rem; padding: 8px 16px; cursor: pointer;'; // Ändert die Darstellung des ausgewählten Elements.
+    openBtn.addEventListener('click', () => window.open('/view2', '_blank')); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    const openBtn2 = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „open btn2“.
+    openBtn2.textContent = 'View (alt) in neuem Fenster öffnen'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    openBtn2.style.cssText = 'font-size: 1rem; padding: 8px 16px; cursor: pointer;'; // Ändert die Darstellung des ausgewählten Elements.
+    openBtn2.addEventListener('click', () => window.open('/view', '_blank')); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+    btnRow.appendChild(openBtn); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    btnRow.appendChild(openBtn2); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    section.appendChild(btnRow); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
     // Tastenkombinationen – aufgeteilt auf zwei Tabellen nebeneinander
-    const shortcuts = [
-        ['Shift + D', 'CSV-Datei herunterladen'],
-        ['Shift + B', 'JSON-Backup der Actions herunterladen'],
-        ['Shift + Z', 'Ein-/zweispaltige Darstellung wechseln'],
-        ['Shift + G', 'Gruppentabelle ein-/ausblenden'],
-        ['Shift + N', 'Nachnamen ein-/ausblenden'],
-        ['Shift + U', 'Anzeige Bahnen ↔ Strecke (Meter)'],
-        ['Shift + F', 'Footer ein-/ausblenden'],
-        ['Shift + P', 'Platzierung ausblenden / Nummer fett (nur View2)'],
-        ['Shift + 1', 'Auto-Intervall –1 Sekunde (nur View2)'],
-        ['Shift + 2', 'Auto-Intervall +1 Sekunde (nur View2)'],
-        ['Shift + 3', 'Letzte Bahnen: –1 Zeile (nur View2)'],
-        ['Shift + 4', 'Letzte Bahnen: +1 Zeile (nur View2)'],
-        ['Shift + L', 'Shift-Lock (Kürzel ohne Shift-Taste)'],
-        ['Strg + +', 'Schriftgröße vergrößern'],
-        ['Strg + −', 'Schriftgröße verkleinern'],
-    ];
+    const shortcuts = [ // Speichert den aus „[“ berechneten Wert in „shortcuts“.
+        ['Shift + D', 'CSV-Datei herunterladen'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + B', 'JSON-Backup der Actions herunterladen'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + Z', 'Ein-/zweispaltige Darstellung wechseln'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + G', 'Gruppentabelle ein-/ausblenden'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + N', 'Nachnamen ein-/ausblenden'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + U', 'Anzeige Bahnen ↔ Strecke (Meter)'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + F', 'Footer ein-/ausblenden'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + P', 'Platzierung ausblenden / Nummer fett (nur View2)'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + 1', 'Auto-Intervall –1 Sekunde (nur View2)'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + 2', 'Auto-Intervall +1 Sekunde (nur View2)'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + 3', 'Letzte Bahnen: –1 Zeile (nur View2)'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + 4', 'Letzte Bahnen: +1 Zeile (nur View2)'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Shift + L', 'Shift-Lock (Kürzel ohne Shift-Taste)'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Strg + +', 'Schriftgröße vergrößern'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+        ['Strg + −', 'Schriftgröße verkleinern'], // Definiert einen Eintrag der Tastenkürzel-Hilfe.
+    ]; // Schließt den mehrzeiligen Ausdruck an dieser Stelle.
 
-    const cellStyle = 'padding: 5px 10px; border: 1px solid #bbb;';
-    const thStyle   = cellStyle + 'background: #e8eaf0; font-weight: bold; white-space: nowrap;';
-    const keyStyle  = cellStyle + 'font-family: monospace; white-space: nowrap;';
+    const cellStyle = 'padding: 5px 10px; border: 1px solid #bbb;'; // Speichert den aus „'padding: 5px 10px; border: 1px solid #bbb;'“ berechneten Wert in „cell style“.
+    const thStyle   = cellStyle + 'background: #e8eaf0; font-weight: bold; white-space: nowrap;'; // Speichert den aus „cellStyle + 'background: #e8eaf0; font-weight: bold; white-space: no“ berechneten Wert in „th style“.
+    const keyStyle  = cellStyle + 'font-family: monospace; white-space: nowrap;'; // Speichert den aus „cellStyle + 'font-family: monospace; white-space: nowrap;'“ berechneten Wert in „key style“.
 
-    function buildTable(rows) {
-        const t = document.createElement('table');
-        t.style.cssText = 'border-collapse: collapse; margin: 8px;';
-        const hr = document.createElement('tr');
-        ['Tastenkombination', 'Funktion'].forEach(label => {
-            const th = document.createElement('th');
-            th.textContent = label;
-            th.style.cssText = thStyle;
-            hr.appendChild(th);
-        });
-        t.appendChild(hr);
-        rows.forEach(([key, desc]) => {
-            const row = document.createElement('tr');
-            const tdKey = document.createElement('td');
-            tdKey.textContent = key;
-            tdKey.style.cssText = keyStyle;
-            const tdDesc = document.createElement('td');
-            tdDesc.textContent = desc;
-            tdDesc.style.cssText = cellStyle;
-            row.appendChild(tdKey);
-            row.appendChild(tdDesc);
-            t.appendChild(row);
-        });
-        return t;
-    }
+    function buildTable(rows) { // Definiert die Funktion „buildTable“ und ihren Ablauf.
+        const t = document.createElement('table'); // Speichert den aus „document.createElement('table')“ berechneten Wert in „t“.
+        t.style.cssText = 'border-collapse: collapse; margin: 8px;'; // Ändert die Darstellung des ausgewählten Elements.
+        const hr = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „hr“.
+        ['Tastenkombination', 'Funktion'].forEach(label => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+            const th = document.createElement('th'); // Speichert den aus „document.createElement('th')“ berechneten Wert in „th“.
+            th.textContent = label; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            th.style.cssText = thStyle; // Ändert die Darstellung des ausgewählten Elements.
+            hr.appendChild(th); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+        }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        t.appendChild(hr); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+        rows.forEach(([key, desc]) => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+            const row = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „row“.
+            const tdKey = document.createElement('td'); // Speichert den aus „document.createElement('td')“ berechneten Wert in „td key“.
+            tdKey.textContent = key; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            tdKey.style.cssText = keyStyle; // Ändert die Darstellung des ausgewählten Elements.
+            const tdDesc = document.createElement('td'); // Speichert den aus „document.createElement('td')“ berechneten Wert in „td desc“.
+            tdDesc.textContent = desc; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            tdDesc.style.cssText = cellStyle; // Ändert die Darstellung des ausgewählten Elements.
+            row.appendChild(tdKey); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            row.appendChild(tdDesc); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            t.appendChild(row); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+        }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        return t; // Gibt t an den Aufrufer zurück.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-    const half = Math.ceil(shortcuts.length / 2);
-    const wrapper = document.createElement('div');
-    wrapper.style.cssText = 'display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px;';
-    wrapper.appendChild(buildTable(shortcuts.slice(0, half)));
-    wrapper.appendChild(buildTable(shortcuts.slice(half)));
-    section.appendChild(wrapper);
-}
+    const half = Math.ceil(shortcuts.length / 2); // Speichert den aus „Math.ceil(shortcuts.length / 2)“ berechneten Wert in „half“.
+    const wrapper = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „wrapper“.
+    wrapper.style.cssText = 'display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px;'; // Ändert die Darstellung des ausgewählten Elements.
+    wrapper.appendChild(buildTable(shortcuts.slice(0, half))); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    wrapper.appendChild(buildTable(shortcuts.slice(half))); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    section.appendChild(wrapper); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function showQRSection() {
-    showSection('qr');
-    const section = document.getElementById('qr');
-    section.innerHTML = '';
+function showQRSection() { // Definiert die Funktion „showQRSection“ und ihren Ablauf.
+    showSection('qr'); // Ruft „showSection“ mit den angegebenen Argumenten auf.
+    const section = document.getElementById('qr'); // Wählt das benötigte DOM-Element aus und speichert es in „section“.
+    section.innerHTML = ''; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
 
-    const heading = document.createElement('h2');
-    heading.textContent = 'QR-Code';
-    section.appendChild(heading);
+    const heading = document.createElement('h2'); // Speichert den aus „document.createElement('h2')“ berechneten Wert in „heading“.
+    heading.textContent = 'QR-Code'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    section.appendChild(heading); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
     // Checkbox + Zahlenfeld für size-Parameter
-    const rowSize = document.createElement('div');
-    rowSize.style.cssText = 'display: flex; align-items: center; gap: 10px; margin-bottom: 10px;';
+    const rowSize = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „row size“.
+    rowSize.style.cssText = 'display: flex; align-items: center; gap: 10px; margin-bottom: 10px;'; // Ändert die Darstellung des ausgewählten Elements.
 
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.id = 'qrSizeCheck';
+    const checkbox = document.createElement('input'); // Speichert den aus „document.createElement('input')“ berechneten Wert in „checkbox“.
+    checkbox.type = 'checkbox'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    checkbox.id = 'qrSizeCheck'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
 
-    const label = document.createElement('label');
-    label.htmlFor = 'qrSizeCheck';
-    label.textContent = 'size-Parameter setzen:';
+    const label = document.createElement('label'); // Speichert den aus „document.createElement('label')“ berechneten Wert in „label“.
+    label.htmlFor = 'qrSizeCheck'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    label.textContent = 'size-Parameter setzen:'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
 
-    const input = document.createElement('input');
-    input.type = 'number';
-    input.id = 'qrSizeInput';
-    input.value = '5';
-    input.min = '1';
-    input.max = '20';
-    input.style.cssText = 'width: 4em; padding: 4px;';
-    input.disabled = true;
+    const input = document.createElement('input'); // Speichert den aus „document.createElement('input')“ berechneten Wert in „input“.
+    input.type = 'number'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    input.id = 'qrSizeInput'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    input.value = '5'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    input.min = '1'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    input.max = '20'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    input.style.cssText = 'width: 4em; padding: 4px;'; // Ändert die Darstellung des ausgewählten Elements.
+    input.disabled = true; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
 
-    checkbox.addEventListener('change', () => { input.disabled = !checkbox.checked; });
+    checkbox.addEventListener('change', () => { input.disabled = !checkbox.checked; }); // Registriert einen Ereignis-Handler für das ausgewählte Element.
 
-    rowSize.appendChild(checkbox);
-    rowSize.appendChild(label);
-    rowSize.appendChild(input);
-    section.appendChild(rowSize);
+    rowSize.appendChild(checkbox); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    rowSize.appendChild(label); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    rowSize.appendChild(input); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    section.appendChild(rowSize); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
     // Checkbox für dbgfkt-Parameter
-    const rowDbg = document.createElement('div');
-    rowDbg.style.cssText = 'display: flex; align-items: center; gap: 10px; margin-bottom: 16px;';
+    const rowDbg = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „row dbg“.
+    rowDbg.style.cssText = 'display: flex; align-items: center; gap: 10px; margin-bottom: 16px;'; // Ändert die Darstellung des ausgewählten Elements.
 
-    const checkboxDbg = document.createElement('input');
-    checkboxDbg.type = 'checkbox';
-    checkboxDbg.id = 'qrDbgCheck';
+    const checkboxDbg = document.createElement('input'); // Speichert den aus „document.createElement('input')“ berechneten Wert in „checkbox dbg“.
+    checkboxDbg.type = 'checkbox'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    checkboxDbg.id = 'qrDbgCheck'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
 
-    const labelDbg = document.createElement('label');
-    labelDbg.htmlFor = 'qrDbgCheck';
-    labelDbg.textContent = 'Debug-Funktion aktivieren (dbgfkt=true)';
+    const labelDbg = document.createElement('label'); // Speichert den aus „document.createElement('label')“ berechneten Wert in „label dbg“.
+    labelDbg.htmlFor = 'qrDbgCheck'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    labelDbg.textContent = 'Debug-Funktion aktivieren (dbgfkt=true)'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
 
-    rowDbg.appendChild(checkboxDbg);
-    rowDbg.appendChild(labelDbg);
-    section.appendChild(rowDbg);
+    rowDbg.appendChild(checkboxDbg); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    rowDbg.appendChild(labelDbg); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+    section.appendChild(rowDbg); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-    const btn = document.createElement('button');
-    btn.textContent = 'QR-Code öffnen';
-    btn.style.cssText = 'font-size: 1rem; padding: 8px 16px; cursor: pointer;';
-    btn.addEventListener('click', () => {
-        const params = new URLSearchParams();
-        if (checkbox.checked && input.value) params.set('size', input.value);
-        if (checkboxDbg.checked) params.set('dbgfkt', 'true');
-        const query = params.toString();
-        fetch('/api/ips')
-            .then(r => r.json())
-            .then(ips => {
-                const host = (ips && ips.length > 0) ? ips[0] : window.location.hostname;
-                const port = window.location.port ? ':' + window.location.port : '';
-                const base = window.location.protocol + '//' + host + port;
-                const url = base + '/v2' + (query ? '?' + query : '');
-                window.open('/show_qr?ip=' + encodeURIComponent(url), '_blank');
-            });
-    });
-    section.appendChild(btn);
-}
+    const btn = document.createElement('button'); // Speichert den aus „document.createElement('button')“ berechneten Wert in „btn“.
+    btn.textContent = 'QR-Code öffnen'; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    btn.style.cssText = 'font-size: 1rem; padding: 8px 16px; cursor: pointer;'; // Ändert die Darstellung des ausgewählten Elements.
+    btn.addEventListener('click', () => { // Registriert einen Ereignis-Handler für das ausgewählte Element.
+        const params = new URLSearchParams(); // Speichert den aus „new URLSearchParams()“ berechneten Wert in „params“.
+        if (checkbox.checked && input.value) params.set('size', input.value); // Verzweigt abhängig von der Bedingung „checkbox.checked && input.value) params.set('size', input.value);“.
+        if (checkboxDbg.checked) params.set('dbgfkt', 'true'); // Verzweigt abhängig von der Bedingung „checkboxDbg.checked) params.set('dbgfkt', 'true');“.
+        const query = params.toString(); // Speichert den aus „params.toString()“ berechneten Wert in „query“.
+        fetch('/api/ips') // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+            .then(r => r.json()) // Liest die Nutzdaten aus der HTTP-Antwort.
+            .then(ips => { // Ruft „.then“ mit den angegebenen Argumenten auf.
+                const host = (ips && ips.length > 0) ? ips[0] : window.location.hostname; // Speichert den aus „(ips && ips.length > 0) ? ips[0] : window.location.hostname“ berechneten Wert in „host“.
+                const port = window.location.port ? ':' + window.location.port : ''; // Speichert den aus „window.location.port ? ':' + window.location.port : ''“ berechneten Wert in „port“.
+                const base = window.location.protocol + '//' + host + port; // Speichert den aus „window.location.protocol + '//' + host + port“ berechneten Wert in „base“.
+                const url = base + '/v2' + (query ? '?' + query : ''); // Speichert den aus „base + '/v2' + (query ? '?' + query : '')“ berechneten Wert in „url“.
+                window.open('/show_qr?ip=' + encodeURIComponent(url), '_blank'); // Ruft „window.open“ mit den angegebenen Argumenten auf.
+            }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    section.appendChild(btn); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function fetchAndFillTable(sectionId, tableId, actionName, titleName) {
-    if (sectionId) showSection(sectionId);
-    fetch('/admin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ action: actionName })
-    })
-        .then(response => response.json())
-        .then(data => {
-            console.log(`${titleName}-Table füllen, data.length`, data.length);
+function fetchAndFillTable(sectionId, tableId, actionName, titleName) { // Definiert die Funktion „fetchAndFillTable“ und ihren Ablauf.
+    if (sectionId) showSection(sectionId); // Verzweigt abhängig von der Bedingung „sectionId) showSection(sectionId);“.
+    fetch('/admin', { // Startet eine HTTP-Anfrage an den angegebenen Endpunkt.
+        method: 'POST', // Legt die HTTP-Methode der Anfrage fest.
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, // Setzt die HTTP-Header der Anfrage.
+        body: new URLSearchParams({ action: actionName }) // Übergibt den serialisierten Inhalt im Anfragekörper.
+    }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        .then(response => response.json()) // Liest die Nutzdaten aus der HTTP-Antwort.
+        .then(data => { // Ruft „.then“ mit den angegebenen Argumenten auf.
+            console.log(`${titleName}-Table füllen, data.length`, data.length); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
 
-            if (sectionId) {
-                const sectionTitle = document.querySelector(`#${sectionId} h2`);
-                sectionTitle.textContent = `${titleName} (${data.length})`;
-            }
-            const table = document.getElementById(tableId);
-            table.innerHTML = '';
+            if (sectionId) { // Verzweigt abhängig von der Bedingung „sectionId“.
+                const sectionTitle = document.querySelector(`#${sectionId} h2`); // Wählt das benötigte DOM-Element aus und speichert es in „section title“.
+                sectionTitle.textContent = `${titleName} (${data.length})`; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+            } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+            const table = document.getElementById(tableId); // Wählt das benötigte DOM-Element aus und speichert es in „table“.
+            table.innerHTML = ''; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
 
-            if (data.length > 0) {
-                const headerRow = document.createElement('tr');
-                Object.keys(data[0]).forEach(key => {
-                    const th = document.createElement('th');
-                    th.textContent = key.charAt(0).toUpperCase() + key.slice(1);
-                    headerRow.appendChild(th);
-                });
-                table.appendChild(headerRow);
+            if (data.length > 0) { // Verzweigt abhängig von der Bedingung „data.length > 0“.
+                const headerRow = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „header row“.
+                Object.keys(data[0]).forEach(key => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+                    const th = document.createElement('th'); // Speichert den aus „document.createElement('th')“ berechneten Wert in „th“.
+                    th.textContent = key.charAt(0).toUpperCase() + key.slice(1); // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                    headerRow.appendChild(th); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+                }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                table.appendChild(headerRow); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
-                data.forEach(entry => {
-                    const row = document.createElement('tr');
-                    Object.values(entry).forEach(value => {
-                        const td = document.createElement('td');
-                        td.classList.add('truncated');
-                        td.textContent = value;
-                        row.appendChild(td);
-                    });
-                    table.appendChild(row);
-                });
+                data.forEach(entry => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+                    const row = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „row“.
+                    Object.values(entry).forEach(value => { // Wendet die angegebene Verarbeitung auf jedes Element an.
+                        const td = document.createElement('td'); // Speichert den aus „document.createElement('td')“ berechneten Wert in „td“.
+                        td.classList.add('truncated'); // Ruft „td.classList.add“ mit den angegebenen Argumenten auf.
+                        td.textContent = value; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                        row.appendChild(td); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+                    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+                    table.appendChild(row); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+                }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
             } else { //Data length == 0 - leere Rückgabe
-                const headerRow = document.createElement('tr');
-                const th = document.createElement('th');
-                th.textContent = "Leere Tabelle"
-                headerRow.appendChild(th);
-                table.appendChild(headerRow);
-            }
-        })
-        .catch(error => {
-            console.error(`Fehler beim Abrufen der ${titleName}-Daten:`, error);
-        });
-}
+                const headerRow = document.createElement('tr'); // Speichert den aus „document.createElement('tr')“ berechneten Wert in „header row“.
+                const th = document.createElement('th'); // Speichert den aus „document.createElement('th')“ berechneten Wert in „th“.
+                th.textContent = "Leere Tabelle" // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+                headerRow.appendChild(th); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+                table.appendChild(headerRow); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
+            } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        }) // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+        .catch(error => { // Ruft „.catch“ mit den angegebenen Argumenten auf.
+            console.error(`Fehler beim Abrufen der ${titleName}-Daten:`, error); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+        }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function downloadCSV(data, customHeaders = null) {
-    if (!data.length) return;
+function downloadCSV(data, customHeaders = null) { // Definiert die Funktion „downloadCSV“ und ihren Ablauf.
+    if (!data.length) return; // Verzweigt abhängig von der Bedingung „!data.length) return;“.
 
-    const headers = customHeaders || Object.keys(data[0]);
-    const csvRows = [
+    const headers = customHeaders || Object.keys(data[0]); // Speichert den aus „customHeaders || Object.keys(data[0])“ berechneten Wert in „headers“.
+    const csvRows = [ // Speichert den aus „[“ berechneten Wert in „csv rows“.
         headers.join(','), // Kopfzeile
-        ...data.map(obj =>
+        ...data.map(obj => // Wandelt jedes Element der Sammlung in einen neuen Ergebniswert um.
             headers.map(header => `"${(obj[header] ?? '').toString().replace(/"/g, '""')}"`).join(',')
         )
     ];

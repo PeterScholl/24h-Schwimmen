@@ -1,0 +1,41 @@
+<!DOCTYPE html> <!-- Kennzeichnet das Dokument als HTML5. -->
+<html lang="de"> <!-- Öffnet den HTML-Bereich „Dokumentwurzel“. -->
+<head> <!-- Öffnet den HTML-Bereich „Metadatenbereich“. -->
+  <meta charset="UTF-8"> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+  <title>Tastenfeld - 24h Schwimmen</title> <!-- Öffnet den HTML-Bereich „Seitentitel“. -->
+  <!-- Tastenfeld-Integration: eigenes Layout aus dem 2027-Projekt -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='tastenfeld.css') }}"> <!-- Öffnet den HTML-Bereich „externe Ressource“. -->
+</head> <!-- Schließt den HTML-Bereich „Metadatenbereich“. -->
+<body> <!-- Öffnet den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+  <div class="tastenfeld"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+    <form id="tastenfeldForm" autocomplete="off"> <!-- Öffnet den HTML-Bereich „Formular“. -->
+      <p class="ergebnis" id="ergebnis"></p> <!-- Öffnet den HTML-Bereich „Textabsatz“. -->
+      <div class="eingabe-zeile"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+        <input readonly class="eingabefeld" type="number" id="person"{# Attribut des HTML-Elements „input“. #}
+               inputmode="numeric" min="1" max="999" placeholder="................" required> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+        <button type="button" class="löschen" onclick="löschen()">X</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+      </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+
+      <div class="tastenraster"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+        <button type="button" onclick="taste('1')" class="zahl">1</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="button" onclick="taste('2')" class="zahl">2</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="button" onclick="taste('3')" class="zahl">3</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="button" onclick="taste('4')" class="zahl">4</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="button" onclick="taste('5')" class="zahl">5</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="button" onclick="taste('6')" class="zahl">6</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="button" onclick="taste('7')" class="zahl">7</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="button" onclick="taste('8')" class="zahl">8</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="button" onclick="taste('9')" class="zahl">9</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="submit" class="zahl">!</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="button" onclick="taste('0')" class="zahl">0</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        <button type="button" onclick="zeigeBahnen()" class="zahl">?</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+      </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+    </form> <!-- Schließt den HTML-Bereich „Formular“. -->
+  </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+
+  <!-- Tastenfeld-Integration: Bahn wird aus der aktuellen Client-ID übernommen -->
+  <input type="hidden" id="bahn" value="{{ clientID }}"> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+  <script src="{{ url_for('static', filename='tastenfeld.js') }}"></script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
+</body> <!-- Schließt den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+</html> <!-- Schließt den HTML-Bereich „Dokumentwurzel“. -->

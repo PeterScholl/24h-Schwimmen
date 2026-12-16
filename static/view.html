@@ -1,104 +1,105 @@
-<!DOCTYPE html>
-<html lang="de">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Ergebnisse - 24h Schwimmen</title>
-    <style>
-      body {
-        font-family: sans-serif;
-        display: flex;
-        height: 100vh;
-        background-color: #f8f8fd;
-        margin: 0;
-      }
+<!DOCTYPE html> <!-- Kennzeichnet das Dokument als HTML5. -->
+<html lang="de"> <!-- Öffnet den HTML-Bereich „Dokumentwurzel“. -->
+  <head> <!-- Öffnet den HTML-Bereich „Metadatenbereich“. -->
+    <meta charset="UTF-8" /> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+    <title>Ergebnisse - 24h Schwimmen</title> <!-- Öffnet den HTML-Bereich „Seitentitel“. -->
+    <style> /* Öffnet den HTML-Bereich „eingebettete Stilregeln“. */
+      body { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        font-family: sans-serif; /* Legt die Schriftfamilie fest. */
+        display: flex; /* Legt die Layoutart des Elements fest. */
+        height: 100vh; /* Bestimmt die Elementhöhe. */
+        background-color: #f8f8fd; /* Bestimmt die Hintergrundfarbe. */
+        margin: 0; /* Legt den äußeren Abstand des Elements fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .footer {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 1.5rem;
-        padding: 0.2rem 1rem;
-        background-color: #222;
-        color: white;
-        font-size: 0.9rem;
-        text-align: center;
-        z-index: 1000;
-      }
-      body {
+      .footer { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        position: fixed; /* Bestimmt die Positionierungsart des Elements. */
+        bottom: 0; /* Legt den unteren Versatz fest. */
+        left: 0; /* Legt den linken Versatz fest. */
+        right: 0; /* Legt den rechten Versatz fest. */
+        height: 1.5rem; /* Bestimmt die Elementhöhe. */
+        padding: 0.2rem 1rem; /* Legt den inneren Abstand des Elements fest. */
+        background-color: #222; /* Bestimmt die Hintergrundfarbe. */
+        color: white; /* Bestimmt die Textfarbe. */
+        font-size: 0.9rem; /* Bestimmt die Schriftgröße. */
+        text-align: center; /* Richtet den Text aus. */
+        z-index: 1000; /* Bestimmt die Stapelreihenfolge des Elements. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
+      body { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
         padding-bottom: 2rem; /* Platz für Footer freihalten */
-      }
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      #root {
-        display: flex;
-        flex: 1;
-      }
+      #root { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        display: flex; /* Legt die Layoutart des Elements fest. */
+        flex: 1; /* Bestimmt das Wachstums- und Schrumpfverhalten des Flex-Elements. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .left,
-      .right {
-        padding: 1rem;
-        overflow-y: auto;
-      }
+      .left, /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+      .right { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        padding: 1rem; /* Legt den inneren Abstand des Elements fest. */
+        overflow-y: auto; /* Steuert vertikal überstehenden Inhalt. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .left {
-        width: 70%;
-        border-right: 1px solid #ccc;
-        font-size: var(--font-size, 16px);
-        scroll-behavior: smooth;
-      }
+      .left { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        width: 70%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+        border-right: 1px solid #ccc; /* Legt den Wert für die CSS-Eigenschaft „border-right“ fest. */
+        font-size: var(--font-size, 16px); /* Bestimmt die Schriftgröße. */
+        scroll-behavior: smooth; /* Legt den Wert für die CSS-Eigenschaft „scroll-behavior“ fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .right {
-        width: 30%;
-        font-size: var(--font-size, 16px);
-        background: #f5f5f5;
-      }
+      .right { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        width: 30%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+        font-size: var(--font-size, 16px); /* Bestimmt die Schriftgröße. */
+        background: #f5f5f5; /* Bestimmt den Hintergrund des Elements. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      table {
-        width: 100%;
-        border-collapse: collapse;
-      }
+      table { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        width: 100%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+        border-collapse: collapse; /* Legt den Wert für die CSS-Eigenschaft „border-collapse“ fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      td,
-      th {
-        padding: 4px;
-        border-bottom: 1px solid #dddddd;
-        border: 1px solid #e6eaff;
-      }
+      td, /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+      th { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        padding: 4px; /* Legt den inneren Abstand des Elements fest. */
+        border-bottom: 1px solid #dddddd; /* Legt den Wert für die CSS-Eigenschaft „border-bottom“ fest. */
+        border: 1px solid #e6eaff; /* Legt Rahmen und Rahmenstärke fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      tbody tr:nth-child(odd) {
-        background-color: #c7cafa;
-      }
+      tbody tr:nth-child(odd) { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        background-color: #c7cafa; /* Bestimmt die Hintergrundfarbe. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      tbody tr:nth-child(even) {
-        background-color: #dde4ff;
-      }
+      tbody tr:nth-child(even) { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        background-color: #dde4ff; /* Bestimmt die Hintergrundfarbe. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      select {
-        margin-bottom: 1rem;
-        padding: 0.5rem 1rem;
-        border: 1px solid #ccc;
-        border-radius: 20px;
-        background-color: white;
-        font-size: 1rem;
-        appearance: none;
-        background-position: right 0.75rem center;
-        background-size: 1rem;
-        cursor: pointer;
-        transition: border-color 0.2s;
-      }
+      select { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        margin-bottom: 1rem; /* Legt den Wert für die CSS-Eigenschaft „margin-bottom“ fest. */
+        padding: 0.5rem 1rem; /* Legt den inneren Abstand des Elements fest. */
+        border: 1px solid #ccc; /* Legt Rahmen und Rahmenstärke fest. */
+        border-radius: 20px; /* Rundet die Ecken des Elements ab. */
+        background-color: white; /* Bestimmt die Hintergrundfarbe. */
+        font-size: 1rem; /* Bestimmt die Schriftgröße. */
+        appearance: none; /* Legt den Wert für die CSS-Eigenschaft „appearance“ fest. */
+        background-position: right 0.75rem center; /* Legt den Wert für die CSS-Eigenschaft „background-position“ fest. */
+        background-size: 1rem; /* Legt den Wert für die CSS-Eigenschaft „background-size“ fest. */
+        cursor: pointer; /* Bestimmt den Mauszeiger über dem Element. */
+        transition: border-color 0.2s; /* Legt den weichen Übergang von Darstellungsänderungen fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      select:focus {
-        border-color: #007bff;
-        outline: none;
-        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-      }
-    </style>
-  </head>
+      select:focus { /* Legt den Wert für die CSS-Eigenschaft „select“ fest. */
+        border-color: #007bff; /* Legt den Wert für die CSS-Eigenschaft „border-color“ fest. */
+        outline: none; /* Legt den Wert für die CSS-Eigenschaft „outline“ fest. */
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25); /* Fügt einen Schatten hinzu. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-  <body>
-    <div id="root"></div>
-    <script src="./react.production.min.js"></script>
-    <script src="./react-dom.production.min.js"></script>
-    <script src="./view.js"></script>
-  </body>
-</html>
+    </style> <!-- Beendet den Stilabschnitt. -->
+  </head> <!-- Schließt den HTML-Bereich „Metadatenbereich“. -->
+
+  <body> <!-- Öffnet den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+    <div id="root"></div> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+    <script src="./react.production.min.js"></script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
+    <script src="./react-dom.production.min.js"></script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
+    <script src="./view.js"></script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
+  </body> <!-- Schließt den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+</html> <!-- Schließt den HTML-Bereich „Dokumentwurzel“. -->

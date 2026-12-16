@@ -1,133 +1,134 @@
-<!DOCTYPE html>
-<html lang="de">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title>Login</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    
-    <style>
-        body {
-            font-family: sans-serif;
-            margin: 0;
-            background-color: #f0f5f9;
-            color: #333;
-        }
+<!DOCTYPE html> <!-- Kennzeichnet das Dokument als HTML5. -->
+<html lang="de"> <!-- Öffnet den HTML-Bereich „Dokumentwurzel“. -->
+<head> <!-- Öffnet den HTML-Bereich „Metadatenbereich“. -->
+    <meta charset="utf-8"> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+    <title>Login</title> <!-- Öffnet den HTML-Bereich „Seitentitel“. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"> <!-- Öffnet den HTML-Bereich „externe Ressource“. -->
 
-        header {
-            background-color: #2962ff;
-            color: #ffffff;
-            padding: 20px 0;
-            text-align: center;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
-            font-size: 28px;
-        }
+    <style> /* Öffnet den HTML-Bereich „eingebettete Stilregeln“. */
+        body { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            font-family: sans-serif; /* Legt die Schriftfamilie fest. */
+            margin: 0; /* Legt den äußeren Abstand des Elements fest. */
+            background-color: #f0f5f9; /* Bestimmt die Hintergrundfarbe. */
+            color: #333; /* Bestimmt die Textfarbe. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        header h1 {
-            margin: 0;
-            font-size: 28px;
-            letter-spacing: 2px;
-        }
+        header { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            background-color: #2962ff; /* Bestimmt die Hintergrundfarbe. */
+            color: #ffffff; /* Bestimmt die Textfarbe. */
+            padding: 20px 0; /* Legt den inneren Abstand des Elements fest. */
+            text-align: center; /* Richtet den Text aus. */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4); /* Fügt einen Schatten hinzu. */
+            font-size: 28px; /* Bestimmt die Schriftgröße. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        .login-container {
-            max-width: 400px;
-            margin: 50px auto;
-            padding: 20px;
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
+        header h1 { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            margin: 0; /* Legt den äußeren Abstand des Elements fest. */
+            font-size: 28px; /* Bestimmt die Schriftgröße. */
+            letter-spacing: 2px; /* Legt den Wert für die CSS-Eigenschaft „letter-spacing“ fest. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        .login-container h2 {
-            color: #2962ff;
-            text-align: center;
-        }
+        .login-container { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            max-width: 400px; /* Begrenzt die Elementbreite nach oben. */
+            margin: 50px auto; /* Legt den äußeren Abstand des Elements fest. */
+            padding: 20px; /* Legt den inneren Abstand des Elements fest. */
+            background-color: white; /* Bestimmt die Hintergrundfarbe. */
+            border-radius: 8px; /* Rundet die Ecken des Elements ab. */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Fügt einen Schatten hinzu. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        .login-form {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
+        .login-container h2 { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            color: #2962ff; /* Bestimmt die Textfarbe. */
+            text-align: center; /* Richtet den Text aus. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        .login-form input {
-            padding: 10px;
-            font-size: 16px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            outline: none;
-        }
+        .login-form { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            display: flex; /* Legt die Layoutart des Elements fest. */
+            flex-direction: column; /* Bestimmt die Ausrichtung der Flex-Elemente. */
+            gap: 15px; /* Legt den Abstand zwischen Layout-Elementen fest. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        .login-form input:focus {
-            border-color: #2962ff;
-        }
+        .login-form input { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            padding: 10px; /* Legt den inneren Abstand des Elements fest. */
+            font-size: 16px; /* Bestimmt die Schriftgröße. */
+            border: 1px solid #ddd; /* Legt Rahmen und Rahmenstärke fest. */
+            border-radius: 5px; /* Rundet die Ecken des Elements ab. */
+            outline: none; /* Legt den Wert für die CSS-Eigenschaft „outline“ fest. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        .login-form button {
-            background-color: #2962ff;
-            color: #fff;
-            padding: 10px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-        }
+        .login-form input:focus { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            border-color: #2962ff; /* Legt den Wert für die CSS-Eigenschaft „border-color“ fest. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        .login-form button:hover {
-            background-color: #0d47a1;
-        }
+        .login-form button { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            background-color: #2962ff; /* Bestimmt die Hintergrundfarbe. */
+            color: #fff; /* Bestimmt die Textfarbe. */
+            padding: 10px; /* Legt den inneren Abstand des Elements fest. */
+            border: none; /* Legt Rahmen und Rahmenstärke fest. */
+            border-radius: 5px; /* Rundet die Ecken des Elements ab. */
+            cursor: pointer; /* Bestimmt den Mauszeiger über dem Element. */
+            font-size: 16px; /* Bestimmt die Schriftgröße. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        .error-message {
-            color: red;
-            font-size: 14px;
-            text-align: center;
-        }
+        .login-form button:hover { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            background-color: #0d47a1; /* Bestimmt die Hintergrundfarbe. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        footer {
-            background-color: #448aff;
-            color: #fff;
-            text-align: center;
-            padding: 1rem 0;
-            position: fixed;
-            bottom: 0;
-            width: 100%;
-        }
+        .error-message { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            color: red; /* Bestimmt die Textfarbe. */
+            font-size: 14px; /* Bestimmt die Schriftgröße. */
+            text-align: center; /* Richtet den Text aus. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-        @media (max-width: 768px) {
-            header h1 {
-                font-size: 24px;
-            }
+        footer { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+            background-color: #448aff; /* Bestimmt die Hintergrundfarbe. */
+            color: #fff; /* Bestimmt die Textfarbe. */
+            text-align: center; /* Richtet den Text aus. */
+            padding: 1rem 0; /* Legt den inneren Abstand des Elements fest. */
+            position: fixed; /* Bestimmt die Positionierungsart des Elements. */
+            bottom: 0; /* Legt den unteren Versatz fest. */
+            width: 100%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-            .login-container {
-                width: 90%;
-                margin: 30px auto;
-            }
-        }
-    </style>
-</head>
-<body>
+        @media (max-width: 768px) { /* Wendet die folgenden Regeln nur bei (max-width: 768px) an. */
+            header h1 { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+                font-size: 24px; /* Bestimmt die Schriftgröße. */
+            } /* Beendet den aktuellen CSS-Regelblock. */
 
-    <header>
-        <h1>24h Schwimmen Login</h1>
-    </header>
+            .login-container { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+                width: 90%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+                margin: 30px auto; /* Legt den äußeren Abstand des Elements fest. */
+            } /* Beendet den aktuellen CSS-Regelblock. */
+        } /* Beendet den aktuellen CSS-Regelblock. */
 
-    <div class="login-container">
-        <h2>Bitte anmelden</h2>
-        <form class="login-form" action="/login" method="POST">
-            <input type="text" name="benutzername" placeholder="Benutzername" required>
-            <input type="password" name="passwort" placeholder="Passwort" required>
-            <button type="submit">Login</button>
-        </form>
+    </style> <!-- Beendet den Stilabschnitt. -->
+</head> <!-- Schließt den HTML-Bereich „Metadatenbereich“. -->
+<body> <!-- Öffnet den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+
+    <header> <!-- Öffnet den HTML-Bereich „Kopfbereich“. -->
+        <h1>24h Schwimmen Login</h1> <!-- Öffnet den HTML-Bereich „Hauptüberschrift“. -->
+    </header> <!-- Schließt den HTML-Bereich „Kopfbereich“. -->
+
+    <div class="login-container"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+        <h2>Bitte anmelden</h2> <!-- Öffnet den HTML-Bereich „Abschnittsüberschrift“. -->
+        <form class="login-form" action="/login" method="POST"> <!-- Öffnet den HTML-Bereich „Formular“. -->
+            <input type="text" name="benutzername" placeholder="Benutzername" required> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+            <input type="password" name="passwort" placeholder="Passwort" required> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+            <button type="submit">Login</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        </form> <!-- Schließt den HTML-Bereich „Formular“. -->
         <!-- Optional: Anzeige einer Fehlermeldung bei falschen Anmeldedaten -->
-        <div class="error-message">
-            {% if error %}
-                Falscher Benutzername oder Passwort.
-            {% endif %}
-        </div>
-    </div>
+        <div class="error-message"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+            {% if error %}{# Steuert die zugehörige Jinja-Vorlagenverarbeitung. #}
+                Falscher Benutzername oder Passwort. <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+            {% endif %}{# Steuert die zugehörige Jinja-Vorlagenverarbeitung. #}
+        </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+    </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
 
-    <footer>
-        &copy; 2025 Schwimmen 24h. Alle Rechte vorbehalten.
-    </footer>
+    <footer> <!-- Öffnet den HTML-Bereich „Fußbereich“. -->
+        &copy; 2025 Schwimmen 24h. Alle Rechte vorbehalten. <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+    </footer> <!-- Schließt den HTML-Bereich „Fußbereich“. -->
 
-</body>
-</html>
+</body> <!-- Schließt den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+</html> <!-- Schließt den HTML-Bereich „Dokumentwurzel“. -->

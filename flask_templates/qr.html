@@ -1,17 +1,18 @@
-<!doctype html>
-<html>
-<head>
-    <title>QR-Code</title>
-    <script src="./qrcode.min.js"></script>
-    <link rel="stylesheet" type="text/css" media="screen" href="main.css" />
-</head>
-<body>
-    <h2>QR-Code für {{ ip_url }}</h2>
-    <div id="qrcode" style="padding: 20px;" onclick="window.close()"></div>
-    <button onclick="window.close()">Fenster schließen</button>
+<!doctype html> <!-- Kennzeichnet das Dokument als HTML5. -->
+<html> <!-- Öffnet den HTML-Bereich „Dokumentwurzel“. -->
+<head> <!-- Öffnet den HTML-Bereich „Metadatenbereich“. -->
+    <title>QR-Code</title> <!-- Öffnet den HTML-Bereich „Seitentitel“. -->
+    <script src="./qrcode.min.js"></script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
+    <link rel="stylesheet" type="text/css" media="screen" href="main.css" /> <!-- Öffnet den HTML-Bereich „externe Ressource“. -->
+</head> <!-- Schließt den HTML-Bereich „Metadatenbereich“. -->
+<body> <!-- Öffnet den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+    <h2>QR-Code für {{ ip_url }}</h2> <!-- Öffnet den HTML-Bereich „Abschnittsüberschrift“. -->
+    <div id="qrcode" style="padding: 20px;" onclick="window.close()"></div> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+    <button onclick="window.close()">Fenster schließen</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
 
-    <script>
-        new QRCode(document.getElementById("qrcode"), "{{ ip_url }}");
-    </script>
-</body>
-</html>
+    <script> // Öffnet den HTML-Bereich „Skriptressource“.
+        new QRCode(document.getElementById("qrcode"), "{{ ip_url }}"); // Erzeugt den QR-Code im vorgesehenen Element aus der angegebenen URL.
+
+    </script> <!-- Beendet den Skriptabschnitt. -->
+</body> <!-- Schließt den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+</html> <!-- Schließt den HTML-Bereich „Dokumentwurzel“. -->

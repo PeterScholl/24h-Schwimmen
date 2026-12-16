@@ -1,25 +1,25 @@
 let regexp = /^\d\d\d$/; // regular Expression um die SchwimmerNummern zu prüfen
 
-export function initStatusMessage() {
+export function initStatusMessage() { // Definiert die Funktion „initStatusMessage“ und ihren Ablauf.
     // erst die CSS-Styles
-    const style = document.createElement('style');
-    style.textContent = ``;
+    const style = document.createElement('style'); // Speichert den aus „document.createElement('style')“ berechneten Wert in „style“.
+    style.textContent = ``; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
     // document.head.appendChild(style);
 
     // dann die HTML-Zeilen
     const modalHTML = `
     <div id="statusMessage" style="display:none; position:fixed; top:0px; left:50%; transform:translateX(-50%);
 padding: 0em 0.5em 0.2em; color:white; border-radius:5px; opacity: 0.9; z-index:1000;"></div>
-    `;
-    const wrapper = document.createElement('div');
-    wrapper.innerHTML = modalHTML;
-    document.body.insertBefore(wrapper.firstElementChild, document.body.firstChild);
-}
+    `; // Beendet die Zuweisung des zuvor aufgebauten Template-Strings.
+    const wrapper = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „wrapper“.
+    wrapper.innerHTML = modalHTML; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    document.body.insertBefore(wrapper.firstElementChild, document.body.firstChild); // Ruft „document.body.insertBefore“ mit den angegebenen Argumenten auf.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
 
-export function initMyModal() {
+export function initMyModal() { // Definiert die Funktion „initMyModal“ und ihren Ablauf.
     // erst die CSS-Styles
-    const style = document.createElement('style');
+    const style = document.createElement('style'); // Speichert den aus „document.createElement('style')“ berechneten Wert in „style“.
     style.textContent = `
     .mymodal {
         display: none;
@@ -45,8 +45,8 @@ export function initMyModal() {
     .mymodal-content button:disabled {
         background-color: grey;
     }
-    `;
-    document.head.appendChild(style);
+    `; // Beendet die Zuweisung des zuvor aufgebauten Template-Strings.
+    document.head.appendChild(style); // Fügt das Element an der angegebenen Stelle in den DOM-Baum ein.
 
     // dann die HTML-Zeilen
     const modalHTML = `
@@ -54,34 +54,34 @@ export function initMyModal() {
         <div id="modalContent" class="mymodal-content" style="text-align: center;">
         </div>
     </div>
-    `;
-    const wrapper = document.createElement('div');
-    wrapper.innerHTML = modalHTML;
-    document.body.insertBefore(wrapper.firstElementChild, document.body.firstChild);
-}
+    `; // Beendet die Zuweisung des zuvor aufgebauten Template-Strings.
+    const wrapper = document.createElement('div'); // Speichert den aus „document.createElement('div')“ berechneten Wert in „wrapper“.
+    wrapper.innerHTML = modalHTML; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    document.body.insertBefore(wrapper.firstElementChild, document.body.firstChild); // Ruft „document.body.insertBefore“ mit den angegebenen Argumenten auf.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-export function showStatusMessage(text, isSuccess = true, duration = 3000) {
-    const msg = document.getElementById("statusMessage");
-    msg.zIndex = '1000';
-    msg.textContent = text;
-    msg.style.backgroundColor = isSuccess ? "#4CAF50" : "#f44336";
-    msg.style.display = "block";
+export function showStatusMessage(text, isSuccess = true, duration = 3000) { // Definiert die Funktion „showStatusMessage“ und ihren Ablauf.
+    const msg = document.getElementById("statusMessage"); // Wählt das benötigte DOM-Element aus und speichert es in „msg“.
+    msg.zIndex = '1000'; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    msg.textContent = text; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+    msg.style.backgroundColor = isSuccess ? "#4CAF50" : "#f44336"; // Ändert die Darstellung des ausgewählten Elements.
+    msg.style.display = "block"; // Ändert die Darstellung des ausgewählten Elements.
 
-    setTimeout(() => {
-        msg.style.display = "none";
-    }, duration);
-}
+    setTimeout(() => { // Ruft „setTimeout“ mit den angegebenen Argumenten auf.
+        msg.style.display = "none"; // Ändert die Darstellung des ausgewählten Elements.
+    }, duration); // Setzt den mehrzeiligen Ausdruck fort: „}, duration);“.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
 
 // Funktion um das Modal anzuzeigen und die Nummer zu erfragen
-export function schwimmerNummerErfragen(length = 3) {
-    if (length<=0) {
-        regexp = new RegExp('^\\d+$');
-    } else {
-        regexp = new RegExp('^' + '\\d'.repeat(length) + '$');
-    }
-    console.log("Regexp", regexp);
-    return new Promise(resolve => {
+export function schwimmerNummerErfragen(length = 3) { // Definiert die Funktion „schwimmerNummerErfragen“ und ihren Ablauf.
+    if (length<=0) { // Verzweigt abhängig von der Bedingung „length<=0“.
+        regexp = new RegExp('^\\d+$'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
+        regexp = new RegExp('^' + '\\d'.repeat(length) + '$'); // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    console.log("Regexp", regexp); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+    return new Promise(resolve => { // Gibt new Promise(resolve => { an den Aufrufer zurück.
         const innerHTML = `
             <h2 style="color: black;">Schwimmer Nummer:</h2>
             <input type="number" id="nummer" name="nummer" placeholder="${'x'.repeat(length>=0?length:0)}" maxlength="3"
@@ -90,67 +90,67 @@ export function schwimmerNummerErfragen(length = 3) {
                 <button id="closeBtn">Schließen</button>
                 <button id="confirmBtn">Bestätigen</button>
             </div>
-        `;
-        document.getElementById('modalContent').innerHTML = innerHTML;
-        const modal = document.getElementById('myModal');
-        const input = document.getElementById("nummer");
-        const confirmBtn = document.getElementById("confirmBtn");
-        confirmBtn.disabled = true;
-        const closeBtn = document.getElementById("closeBtn");
+        `; // Beendet die Zuweisung des zuvor aufgebauten Template-Strings.
+        document.getElementById('modalContent').innerHTML = innerHTML; // Aktualisiert den Inhalt des ausgewählten DOM-Elements.
+        const modal = document.getElementById('myModal'); // Wählt das benötigte DOM-Element aus und speichert es in „modal“.
+        const input = document.getElementById("nummer"); // Wählt das benötigte DOM-Element aus und speichert es in „input“.
+        const confirmBtn = document.getElementById("confirmBtn"); // Wählt das benötigte DOM-Element aus und speichert es in „confirm btn“.
+        confirmBtn.disabled = true; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        const closeBtn = document.getElementById("closeBtn"); // Wählt das benötigte DOM-Element aus und speichert es in „close btn“.
 
-        input.value = "";
-        modal.style.display = 'block';
-        input.focus();
+        input.value = ""; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+        modal.style.display = 'block'; // Ändert die Darstellung des ausgewählten Elements.
+        input.focus(); // Ruft „input.focus“ mit den angegebenen Argumenten auf.
 
-        input.addEventListener('input', checkNummerInput);
-        checkNummerInput();
+        input.addEventListener('input', checkNummerInput); // Registriert einen Ereignis-Handler für das ausgewählte Element.
+        checkNummerInput(); // Ruft „checkNummerInput“ mit den angegebenen Argumenten auf.
 
-        confirmBtn.onclick = () => {
-            const nummer = input.value.trim();
-            closeModal();
-            resolve(nummer);
-        };
+        confirmBtn.onclick = () => { // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            const nummer = input.value.trim(); // Speichert den aus „input.value.trim()“ berechneten Wert in „nummer“.
+            closeModal(); // Ruft „closeModal“ mit den angegebenen Argumenten auf.
+            resolve(nummer); // Ruft „resolve“ mit den angegebenen Argumenten auf.
+        }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-        closeBtn.onclick = () => {
-            closeModal();
+        closeBtn.onclick = () => { // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+            closeModal(); // Ruft „closeModal“ mit den angegebenen Argumenten auf.
             resolve(null); // oder leerer String
-        };
+        }; // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') confirmBtn.click();
-        });
-    });
-}
+        input.addEventListener('keydown', (e) => { // Registriert einen Ereignis-Handler für das ausgewählte Element.
+            if (e.key === 'Enter') confirmBtn.click(); // Verzweigt abhängig von der Bedingung „e.key === 'Enter') confirmBtn.click();“.
+        }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+    }); // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
 
 // Funktion zum Schließen des Modals
-function closeModal() {
-    document.getElementById('myModal').style.display = 'none';
-}
+function closeModal() { // Definiert die Funktion „closeModal“ und ihren Ablauf.
+    document.getElementById('myModal').style.display = 'none'; // Ändert die Darstellung des ausgewählten Elements.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function isNummerInputValid(value) {
-    console.log("Regexp in isNummerInputValid", regexp, "test", value.trim(), "is", regexp.test(value.trim()));
-    // Prüft, ob der Eingabewert aus drei aufeinander folgenden Ziffern besteht
+function isNummerInputValid(value) { // Definiert die Funktion „isNummerInputValid“ und ihren Ablauf.
+    console.log("Regexp in isNummerInputValid", regexp, "test", value.trim(), "is", regexp.test(value.trim())); // Gibt den angegebenen Diagnosehinweis in der Konsole aus.
+
     // Regulärer Ausdruck:
     // ^         → Anfang des Strings
     // \d+       → mindestens eine Ziffer
     // (,\d+)*   → optional beliebig viele Gruppen aus Komma gefolgt von mindestens einer Ziffer
     // $         → Ende des Strings
-    return regexp.test(value.trim());
-}
+    return regexp.test(value.trim()); // Gibt regexp.test(value.trim()) an den Aufrufer zurück.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
-function checkNummerInput() {
-    const input = document.getElementById("nummer");
-    const confirmBtn = document.getElementById("confirmBtn");
-    if (isNummerInputValid(input.value)) {
+function checkNummerInput() { // Definiert die Funktion „checkNummerInput“ und ihren Ablauf.
+    const input = document.getElementById("nummer"); // Wählt das benötigte DOM-Element aus und speichert es in „input“.
+    const confirmBtn = document.getElementById("confirmBtn"); // Wählt das benötigte DOM-Element aus und speichert es in „confirm btn“.
+    if (isNummerInputValid(input.value)) { // Verzweigt abhängig von der Bedingung „isNummerInputValid(input.value)“.
         input.style.backgroundColor = ""; // gültig
-        confirmBtn.disabled = false;
-    } else {
+        confirmBtn.disabled = false; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    } else { // Führt den Alternativzweig aus, wenn die vorherigen Bedingungen nicht zutreffen.
         input.style.backgroundColor = "#fdd"; // ungültig (rot)
-        confirmBtn.disabled = true;
-    }
-}
+        confirmBtn.disabled = true; // Aktualisiert den Zustand der angegebenen Variablen oder Eigenschaft.
+    } // Schließt den zuvor geöffneten Block beziehungsweise Callback.
+} // Schließt den zuvor geöffneten Block beziehungsweise Callback.
 
 
-initMyModal();
-initStatusMessage();
+initMyModal(); // Ruft „initMyModal“ mit den angegebenen Argumenten auf.
+initStatusMessage(); // Ruft „initStatusMessage“ mit den angegebenen Argumenten auf.

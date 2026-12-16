@@ -1,179 +1,180 @@
-<!DOCTYPE html>
-<html lang="de">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Ergebnisse v2 - 24h Schwimmen</title>
-    <style>
-      body {
-        font-family: sans-serif;
-        display: flex;
-        box-sizing: border-box;
-        height: 100vh;
-        padding-bottom: 2rem;
-        background-color: #f8f8fd;
-        margin: 0;
-        overflow: hidden;
-      }
+<!DOCTYPE html> <!-- Kennzeichnet das Dokument als HTML5. -->
+<html lang="de"> <!-- Öffnet den HTML-Bereich „Dokumentwurzel“. -->
+  <head> <!-- Öffnet den HTML-Bereich „Metadatenbereich“. -->
+    <meta charset="UTF-8" /> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+    <title>Ergebnisse v2 - 24h Schwimmen</title> <!-- Öffnet den HTML-Bereich „Seitentitel“. -->
+    <style> /* Öffnet den HTML-Bereich „eingebettete Stilregeln“. */
+      body { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        font-family: sans-serif; /* Legt die Schriftfamilie fest. */
+        display: flex; /* Legt die Layoutart des Elements fest. */
+        box-sizing: border-box; /* Legt fest, wie Breite und Höhe berechnet werden. */
+        height: 100vh; /* Bestimmt die Elementhöhe. */
+        padding-bottom: 2rem; /* Legt den unteren Innenabstand fest. */
+        background-color: #f8f8fd; /* Bestimmt die Hintergrundfarbe. */
+        margin: 0; /* Legt den äußeren Abstand des Elements fest. */
+        overflow: hidden; /* Steuert den Umgang mit überstehendem Inhalt. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .footer {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 1.5rem;
-        padding: 0.2rem 1rem;
-        background-color: #222;
-        color: white;
-        font-size: 0.9rem;
-        text-align: center;
-        z-index: 1000;
-      }
+      .footer { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        position: fixed; /* Bestimmt die Positionierungsart des Elements. */
+        bottom: 0; /* Legt den unteren Versatz fest. */
+        left: 0; /* Legt den linken Versatz fest. */
+        right: 0; /* Legt den rechten Versatz fest. */
+        height: 1.5rem; /* Bestimmt die Elementhöhe. */
+        padding: 0.2rem 1rem; /* Legt den inneren Abstand des Elements fest. */
+        background-color: #222; /* Bestimmt die Hintergrundfarbe. */
+        color: white; /* Bestimmt die Textfarbe. */
+        font-size: 0.9rem; /* Bestimmt die Schriftgröße. */
+        text-align: center; /* Richtet den Text aus. */
+        z-index: 1000; /* Bestimmt die Stapelreihenfolge des Elements. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      #root {
-        display: flex;
-        flex: 1;
-        min-height: 0;
-      }
+      #root { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        display: flex; /* Legt die Layoutart des Elements fest. */
+        flex: 1; /* Bestimmt das Wachstums- und Schrumpfverhalten des Flex-Elements. */
+        min-height: 0; /* Legt die kleinste zulässige Elementhöhe fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .left,
-      .right {
-        padding: 1rem;
-      }
+      .left, /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+      .right { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        padding: 1rem; /* Legt den inneren Abstand des Elements fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .left {
-        width: 70%;
-        border-right: 1px solid #ccc;
-        font-size: var(--font-size, 16px);
+      .left { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        width: 70%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+        border-right: 1px solid #ccc; /* Legt den Wert für die CSS-Eigenschaft „border-right“ fest. */
+        font-size: var(--font-size, 16px); /* Bestimmt die Schriftgröße. */
         /* kein overflow-y: auto – Pagination übernimmt */
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        min-height: 0;
-      }
+        overflow: hidden; /* Steuert den Umgang mit überstehendem Inhalt. */
+        display: flex; /* Legt die Layoutart des Elements fest. */
+        flex-direction: column; /* Bestimmt die Ausrichtung der Flex-Elemente. */
+        min-height: 0; /* Legt die kleinste zulässige Elementhöhe fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .right {
-        width: 30%;
-        font-size: var(--font-size, 16px);
-        background: #f5f5f5;
-        overflow-y: auto;
-        min-height: 0;
-      }
+      .right { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        width: 30%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+        font-size: var(--font-size, 16px); /* Bestimmt die Schriftgröße. */
+        background: #f5f5f5; /* Bestimmt den Hintergrund des Elements. */
+        overflow-y: auto; /* Steuert vertikal überstehenden Inhalt. */
+        min-height: 0; /* Legt die kleinste zulässige Elementhöhe fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .pagination-bar {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 4px 0 6px;
-        flex-shrink: 0;
-      }
+      .pagination-bar { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        display: flex; /* Legt die Layoutart des Elements fest. */
+        align-items: center; /* Richtet die Elemente quer zur Hauptachse aus. */
+        gap: 10px; /* Legt den Abstand zwischen Layout-Elementen fest. */
+        padding: 4px 0 6px; /* Legt den inneren Abstand des Elements fest. */
+        flex-shrink: 0; /* Legt den Wert für die CSS-Eigenschaft „flex-shrink“ fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .pagination-bar button {
-        padding: 4px 12px;
-        font-size: 1rem;
-        cursor: pointer;
-      }
+      .pagination-bar button { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        padding: 4px 12px; /* Legt den inneren Abstand des Elements fest. */
+        font-size: 1rem; /* Bestimmt die Schriftgröße. */
+        cursor: pointer; /* Bestimmt den Mauszeiger über dem Element. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .pagination-bar button:disabled {
-        opacity: 0.35;
-        cursor: default;
-      }
+      .pagination-bar button:disabled { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        opacity: 0.35; /* Bestimmt die Deckkraft des Elements. */
+        cursor: default; /* Bestimmt den Mauszeiger über dem Element. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .page-info {
-        font-weight: bold;
-        min-width: 90px;
-        text-align: center;
-      }
+      .page-info { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        font-weight: bold; /* Bestimmt die Schriftstärke. */
+        min-width: 90px; /* Legt die kleinste zulässige Elementbreite fest. */
+        text-align: center; /* Richtet den Text aus. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .auto-status {
-        margin-left: 8px;
-        font-size: 0.85rem;
-        opacity: 0.75;
-      }
+      .auto-status { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        margin-left: 8px; /* Legt den Wert für die CSS-Eigenschaft „margin-left“ fest. */
+        font-size: 0.85rem; /* Bestimmt die Schriftgröße. */
+        opacity: 0.75; /* Bestimmt die Deckkraft des Elements. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .table-area {
-        flex: 1;
-        overflow: hidden;
-        min-height: 0;
-      }
+      .table-area { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        flex: 1; /* Bestimmt das Wachstums- und Schrumpfverhalten des Flex-Elements. */
+        overflow: hidden; /* Steuert den Umgang mit überstehendem Inhalt. */
+        min-height: 0; /* Legt die kleinste zulässige Elementhöhe fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      table {
-        width: 100%;
-        border-collapse: collapse;
-      }
+      table { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        width: 100%; /* Begrenzt beziehungsweise bestimmt die Elementbreite. */
+        border-collapse: collapse; /* Legt den Wert für die CSS-Eigenschaft „border-collapse“ fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      td,
-      th {
-        padding: 4px;
-        border-bottom: 1px solid #dddddd;
-        border: 1px solid #e6eaff;
-      }
+      td, /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+      th { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        padding: 4px; /* Legt den inneren Abstand des Elements fest. */
+        border-bottom: 1px solid #dddddd; /* Legt den Wert für die CSS-Eigenschaft „border-bottom“ fest. */
+        border: 1px solid #e6eaff; /* Legt Rahmen und Rahmenstärke fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .left table {
-        table-layout: fixed;
-      }
+      .left table { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        table-layout: fixed; /* Legt den Wert für die CSS-Eigenschaft „table-layout“ fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .left td,
-      .left th {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
+      .left td, /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+      .left th { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        white-space: nowrap; /* Steuert den Umgang mit Leerzeichen und Zeilenumbrüchen. */
+        overflow: hidden; /* Steuert den Umgang mit überstehendem Inhalt. */
+        text-overflow: ellipsis; /* Legt die Darstellung abgeschnittenen Texts fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
       /* Rang und Wert bekommen feste Breite; Name und Gruppe teilen den Rest */
-      .left .col-rang  { width: 2.2em; }
-      .left .col-wert  { width: 5em; }
+      .left .col-rang  { width: 2.2em; } /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+      .left .col-wert  { width: 5em; } /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
 
 
-      tbody tr:nth-child(odd) {
-        background-color: #c7cafa;
-      }
+      tbody tr:nth-child(odd) { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        background-color: #c7cafa; /* Bestimmt die Hintergrundfarbe. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      tbody tr:nth-child(even) {
-        background-color: #dde4ff;
-      }
+      tbody tr:nth-child(even) { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        background-color: #dde4ff; /* Bestimmt die Hintergrundfarbe. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      select {
-        margin-bottom: 1rem;
-        padding: 0.5rem 1rem;
-        border: 1px solid #ccc;
-        border-radius: 20px;
-        background-color: white;
-        font-size: 1rem;
-        appearance: none;
-        cursor: pointer;
-        transition: border-color 0.2s;
-      }
+      select { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        margin-bottom: 1rem; /* Legt den Wert für die CSS-Eigenschaft „margin-bottom“ fest. */
+        padding: 0.5rem 1rem; /* Legt den inneren Abstand des Elements fest. */
+        border: 1px solid #ccc; /* Legt Rahmen und Rahmenstärke fest. */
+        border-radius: 20px; /* Rundet die Ecken des Elements ab. */
+        background-color: white; /* Bestimmt die Hintergrundfarbe. */
+        font-size: 1rem; /* Bestimmt die Schriftgröße. */
+        appearance: none; /* Legt den Wert für die CSS-Eigenschaft „appearance“ fest. */
+        cursor: pointer; /* Bestimmt den Mauszeiger über dem Element. */
+        transition: border-color 0.2s; /* Legt den weichen Übergang von Darstellungsänderungen fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      select:focus {
-        border-color: #007bff;
-        outline: none;
-        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-      }
+      select:focus { /* Legt den Wert für die CSS-Eigenschaft „select“ fest. */
+        border-color: #007bff; /* Legt den Wert für die CSS-Eigenschaft „border-color“ fest. */
+        outline: none; /* Legt den Wert für die CSS-Eigenschaft „outline“ fest. */
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25); /* Fügt einen Schatten hinzu. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .progress-bar-track {
-        height: 5px;
-        background: #e0e0e0;
-        flex-shrink: 0;
-        margin-bottom: 2px;
-      }
+      .progress-bar-track { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        height: 5px; /* Bestimmt die Elementhöhe. */
+        background: #e0e0e0; /* Bestimmt den Hintergrund des Elements. */
+        flex-shrink: 0; /* Legt den Wert für die CSS-Eigenschaft „flex-shrink“ fest. */
+        margin-bottom: 2px; /* Legt den Wert für die CSS-Eigenschaft „margin-bottom“ fest. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      .progress-bar-fill {
-        height: 100%;
-        background: #4a90e2;
-        animation: page-countdown linear forwards;
-      }
+      .progress-bar-fill { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        height: 100%; /* Bestimmt die Elementhöhe. */
+        background: #4a90e2; /* Bestimmt den Hintergrund des Elements. */
+        animation: page-countdown linear forwards; /* Verknüpft die Animation mit diesem Element. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-      @keyframes page-countdown {
-        from { width: 100%; }
-        to   { width: 0%; }
-      }
-    </style>
-  </head>
+      @keyframes page-countdown { /* Definiert die Animation „page-countdown“. */
+        from { width: 100%; } /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+        to   { width: 0%; } /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+      } /* Beendet den aktuellen CSS-Regelblock. */
 
-  <body>
-    <div id="root"></div>
-    <script src="./react.production.min.js"></script>
-    <script src="./react-dom.production.min.js"></script>
-    <script src="/view2.js"></script>
-  </body>
-</html>
+    </style> <!-- Beendet den Stilabschnitt. -->
+  </head> <!-- Schließt den HTML-Bereich „Metadatenbereich“. -->
+
+  <body> <!-- Öffnet den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+    <div id="root"></div> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+    <script src="./react.production.min.js"></script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
+    <script src="./react-dom.production.min.js"></script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
+    <script src="/view2.js"></script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
+  </body> <!-- Schließt den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+</html> <!-- Schließt den HTML-Bereich „Dokumentwurzel“. -->

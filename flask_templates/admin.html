@@ -1,178 +1,179 @@
-<!DOCTYPE html>
-<html>
+<!DOCTYPE html> <!-- Kennzeichnet das Dokument als HTML5. -->
+<html> <!-- Öffnet den HTML-Bereich „Dokumentwurzel“. -->
 
-<head>
-  <meta charset="utf-8" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>Admin-Bereich</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}" />
-  <style>
-    #adminMenu ul li {
-      padding: 8px 12px;
-      cursor: pointer;
-      transition: background-color 0.2s;
-    }
+<head> <!-- Öffnet den HTML-Bereich „Metadatenbereich“. -->
+  <meta charset="utf-8" /> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" /> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+  <title>Admin-Bereich</title> <!-- Öffnet den HTML-Bereich „Seitentitel“. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1" /> <!-- Öffnet den HTML-Bereich „Dokumentmetadaten“. -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}" /> <!-- Öffnet den HTML-Bereich „externe Ressource“. -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}" /> <!-- Öffnet den HTML-Bereich „externe Ressource“. -->
+  <style> /* Öffnet den HTML-Bereich „eingebettete Stilregeln“. */
+    #adminMenu ul li { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+      padding: 8px 12px; /* Legt den inneren Abstand des Elements fest. */
+      cursor: pointer; /* Bestimmt den Mauszeiger über dem Element. */
+      transition: background-color 0.2s; /* Legt den weichen Übergang von Darstellungsänderungen fest. */
+    } /* Beendet den aktuellen CSS-Regelblock. */
 
-    #adminMenu ul li:hover {
-      background-color: #007acc;
+    #adminMenu ul li:hover { /* Wählt die Elemente für die folgenden Darstellungsregeln aus. */
+      background-color: #007acc; /* Bestimmt die Hintergrundfarbe. */
       /* oder eine andere Farbe passend zum Design */
-      color: white;
-    }
-  </style>
-</head>
+      color: white; /* Bestimmt die Textfarbe. */
+    } /* Beendet den aktuellen CSS-Regelblock. */
 
-<body>
-  <header>
-    <div id="infoBar">
-      <span style="display: inline-block; text-align: left">
-        <span id="serverStatus"
-          style="height: 10px; width: 10px; background-color: green; border-radius: 50%; display: inline-block; margin-right: 5px"></span>
-        Verbunden
-      </span>
-      <span style="display: inline-block; text-align: center"> Angemeldet als: <strong>{{userrealname}}
-          ({{username}})</strong></span>
-      <span style="display: inline-block; text-align: right"> Client-ID: <strong>{{clientID}}</strong></span>
-    </div>
+  </style> <!-- Beendet den Stilabschnitt. -->
+</head> <!-- Schließt den HTML-Bereich „Metadatenbereich“. -->
+
+<body> <!-- Öffnet den HTML-Bereich „sichtbarer Seiteninhalt“. -->
+  <header> <!-- Öffnet den HTML-Bereich „Kopfbereich“. -->
+    <div id="infoBar"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+      <span style="display: inline-block; text-align: left"> <!-- Öffnet den HTML-Bereich „Inline-Container“. -->
+        <span id="serverStatus"{# Attribut des HTML-Elements „span“. #}
+          style="height: 10px; width: 10px; background-color: green; border-radius: 50%; display: inline-block; margin-right: 5px"></span> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+        Verbunden <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+      </span> <!-- Schließt den HTML-Bereich „Inline-Container“. -->
+      <span style="display: inline-block; text-align: center"> Angemeldet als: <strong>{{userrealname}} <!-- Öffnet den HTML-Bereich „Inline-Container“. -->
+          ({{username}})</strong></span> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+      <span style="display: inline-block; text-align: right"> Client-ID: <strong>{{clientID}}</strong></span> <!-- Öffnet den HTML-Bereich „Inline-Container“. -->
+    </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
 
     <!-- Header-Inhalt -->
-    <div id="header">
+    <div id="header"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
       <!-- Linke Schaltfläche -->
-      <button id="adminAktionen"
-        style="font-size: 30px; cursor: pointer; color: white; background: none; border: none">&#9776;</button>
+      <button id="adminAktionen" {# Attribut des HTML-Elements „button“. #}
+        style="font-size: 30px; cursor: pointer; color: white; background: none; border: none">&#9776;</button> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
 
       <!-- Zentrierter Titel -->
-      <div
-        style="display: flex; flex-direction: column; position: absolute; left: 50%; transform: translateX(-50%); font-size: 24px; color: white; text-align: center">
-        <h1>Admin-Bereich</h1>
-      </div>
+      <div {# Attribut des HTML-Elements „div“. #}
+        style="display: flex; flex-direction: column; position: absolute; left: 50%; transform: translateX(-50%); font-size: 24px; color: white; text-align: center"> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+        <h1>Admin-Bereich</h1> <!-- Öffnet den HTML-Bereich „Hauptüberschrift“. -->
+      </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
 
       <!-- Rechte Schaltflächen (z.B. für Datei-Download und Info) -->
-      <div>
-        <button id="downloadBackupBtn"
-          style="font-size: 30px; cursor: pointer; color: white; background: none; border: none">
-          <i class="fa-solid fa-download"></i>
-        </button>
-      </div>
-    </div>
-  </header>
+      <div> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+        <button id="downloadBackupBtn" {# Attribut des HTML-Elements „button“. #}
+          style="font-size: 30px; cursor: pointer; color: white; background: none; border: none"> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+          <i class="fa-solid fa-download"></i> <!-- Öffnet den HTML-Bereich „Symbol- beziehungsweise Schrift-Icon“. -->
+        </button> <!-- Schließt den HTML-Bereich „Schaltfläche“. -->
+      </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+    </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+  </header> <!-- Schließt den HTML-Bereich „Kopfbereich“. -->
 
-  <nav id="navbar" style="text-align: center; margin-bottom: 20px"></nav>
+  <nav id="navbar" style="text-align: center; margin-bottom: 20px"></nav> <!-- Öffnet den HTML-Bereich „Navigationsbereich“. -->
 
-  <main>
-    <section id="user" class="admin-section">
-      <h2>Benutzertabelle</h2>
-      <table id="userTable">
+  <main> <!-- Öffnet den HTML-Bereich „Hauptinhalt“. -->
+    <section id="user" class="admin-section"> <!-- Öffnet den HTML-Bereich „thematischer Abschnitt“. -->
+      <h2>Benutzertabelle</h2> <!-- Öffnet den HTML-Bereich „Abschnittsüberschrift“. -->
+      <table id="userTable"> <!-- Öffnet den HTML-Bereich „Datentabelle“. -->
         <!-- Die Tabelle wird hier dynamisch gefüllt -->
-      </table>
+      </table> <!-- Schließt den HTML-Bereich „Datentabelle“. -->
 
-        <h2>Benutzer löschen</h2>
-        <form action="/admin" method="post">
-          <input type="hidden" name="action" value="delete_user">
-          <label for="del_benutzername">Benutzername:</label>
-          <input type="text" id="del_benutzername" name="benutzername" required>
-          <button type="submit">Benutzer löschen</button>
-        </form>
-        <h2>Neues Passwort</h2>
-        <form id="new_password_form">
-          <input type="hidden" name="action" value="new_passwort">
-          <label for="pw_benutzername">Benutzername:</label>
-          <input type="text" id="pw_benutzername" name="benutzername" required>
-          <label for="new_pass">Neues Passwort:</label>
-          <input type="text" id="new_pass" name="new_pass" required>
-          <button type="submit">Neues Passwort festlegen</button>
-        </form>
+        <h2>Benutzer löschen</h2> <!-- Öffnet den HTML-Bereich „Abschnittsüberschrift“. -->
+        <form action="/admin" method="post"> <!-- Öffnet den HTML-Bereich „Formular“. -->
+          <input type="hidden" name="action" value="delete_user"> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+          <label for="del_benutzername">Benutzername:</label> <!-- Öffnet den HTML-Bereich „Beschriftung einer Eingabe“. -->
+          <input type="text" id="del_benutzername" name="benutzername" required> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+          <button type="submit">Benutzer löschen</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        </form> <!-- Schließt den HTML-Bereich „Formular“. -->
+        <h2>Neues Passwort</h2> <!-- Öffnet den HTML-Bereich „Abschnittsüberschrift“. -->
+        <form id="new_password_form"> <!-- Öffnet den HTML-Bereich „Formular“. -->
+          <input type="hidden" name="action" value="new_passwort"> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+          <label for="pw_benutzername">Benutzername:</label> <!-- Öffnet den HTML-Bereich „Beschriftung einer Eingabe“. -->
+          <input type="text" id="pw_benutzername" name="benutzername" required> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+          <label for="new_pass">Neues Passwort:</label> <!-- Öffnet den HTML-Bereich „Beschriftung einer Eingabe“. -->
+          <input type="text" id="new_pass" name="new_pass" required> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+          <button type="submit">Neues Passwort festlegen</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+        </form> <!-- Schließt den HTML-Bereich „Formular“. -->
 
-    </section>
+    </section> <!-- Schließt den HTML-Bereich „thematischer Abschnitt“. -->
 
-    <section id="client" class="admin-section">
-      <h2>Clients</h2>
-      <table id="clientTable">
+    <section id="client" class="admin-section"> <!-- Öffnet den HTML-Bereich „thematischer Abschnitt“. -->
+      <h2>Clients</h2> <!-- Öffnet den HTML-Bereich „Abschnittsüberschrift“. -->
+      <table id="clientTable"> <!-- Öffnet den HTML-Bereich „Datentabelle“. -->
         <!-- Die Tabelle wird hier dynamisch gefüllt -->
-      </table>
-    </section>
+      </table> <!-- Schließt den HTML-Bereich „Datentabelle“. -->
+    </section> <!-- Schließt den HTML-Bereich „thematischer Abschnitt“. -->
 
-    <section id="swimmer" class="admin-section" style="display: none">
-      <h2>Schwimmer</h2>
-      <table id="swimmerTable">
+    <section id="swimmer" class="admin-section" style="display: none"> <!-- Öffnet den HTML-Bereich „thematischer Abschnitt“. -->
+      <h2>Schwimmer</h2> <!-- Öffnet den HTML-Bereich „Abschnittsüberschrift“. -->
+      <table id="swimmerTable"> <!-- Öffnet den HTML-Bereich „Datentabelle“. -->
         <!-- Die Tabelle wird hier dynamisch gefüllt -->
-      </table>
+      </table> <!-- Schließt den HTML-Bereich „Datentabelle“. -->
 
-    </section>
+    </section> <!-- Schließt den HTML-Bereich „thematischer Abschnitt“. -->
 
-    <section id="actions" class="admin-section" style="display: none">
-      <h2>Aktionen</h2>
-      <table id="actionsTable">
+    <section id="actions" class="admin-section" style="display: none"> <!-- Öffnet den HTML-Bereich „thematischer Abschnitt“. -->
+      <h2>Aktionen</h2> <!-- Öffnet den HTML-Bereich „Abschnittsüberschrift“. -->
+      <table id="actionsTable"> <!-- Öffnet den HTML-Bereich „Datentabelle“. -->
         <!-- Die Tabelle wird hier dynamisch gefüllt -->
-      </table>
-    </section>
+      </table> <!-- Schließt den HTML-Bereich „Datentabelle“. -->
+    </section> <!-- Schließt den HTML-Bereich „thematischer Abschnitt“. -->
 
-    <section id="checks" class="admin-section" style="display: none">
+    <section id="checks" class="admin-section" style="display: none"> <!-- Öffnet den HTML-Bereich „thematischer Abschnitt“. -->
         <!-- Der Inhalt wird dynamisch gefüllt -->
-    </section>
+    </section> <!-- Schließt den HTML-Bereich „thematischer Abschnitt“. -->
 
-    <section id="view" class="admin-section" style="display: none">
+    <section id="view" class="admin-section" style="display: none"> <!-- Öffnet den HTML-Bereich „thematischer Abschnitt“. -->
         <!-- Der Inhalt wird dynamisch gefüllt -->
-    </section>
+    </section> <!-- Schließt den HTML-Bereich „thematischer Abschnitt“. -->
 
-    <section id="qr" class="admin-section" style="display: none">
+    <section id="qr" class="admin-section" style="display: none"> <!-- Öffnet den HTML-Bereich „thematischer Abschnitt“. -->
         <!-- Der Inhalt wird dynamisch gefüllt -->
-    </section>
+    </section> <!-- Schließt den HTML-Bereich „thematischer Abschnitt“. -->
 
-    <section id="swimmerlog" class="admin-section" style="display: none">
+    <section id="swimmerlog" class="admin-section" style="display: none"> <!-- Öffnet den HTML-Bereich „thematischer Abschnitt“. -->
         <!-- Der Inhalt wird dynamisch gefüllt -->
-    </section>
+    </section> <!-- Schließt den HTML-Bereich „thematischer Abschnitt“. -->
 
 
-    <section id="adduser" class="admin-section">
-      <h2>Benutzer anlegen</h2>
-      <form onsubmit="createUser(event)">
-        <div class="form-group">
-          <label for="realname">Name:</label>
-          <input type="text" id="realname" required />
-        </div>
-        <div class="form-group">
-          <label for="username">Benutzername:</label>
-          <input type="text" id="username" required />
-        </div>
-        <div class="form-group">
-          <label for="password">Passwort:</label>
-          <input type="password" id="password" required />
-        </div>
-        <div class="form-group">
-          <input type="checkbox" id="admin" />
-          <label for="admin"> Administrator </label>
-        </div>
+    <section id="adduser" class="admin-section"> <!-- Öffnet den HTML-Bereich „thematischer Abschnitt“. -->
+      <h2>Benutzer anlegen</h2> <!-- Öffnet den HTML-Bereich „Abschnittsüberschrift“. -->
+      <form onsubmit="createUser(event)"> <!-- Öffnet den HTML-Bereich „Formular“. -->
+        <div class="form-group"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+          <label for="realname">Name:</label> <!-- Öffnet den HTML-Bereich „Beschriftung einer Eingabe“. -->
+          <input type="text" id="realname" required /> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+        </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+        <div class="form-group"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+          <label for="username">Benutzername:</label> <!-- Öffnet den HTML-Bereich „Beschriftung einer Eingabe“. -->
+          <input type="text" id="username" required /> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+        </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+        <div class="form-group"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+          <label for="password">Passwort:</label> <!-- Öffnet den HTML-Bereich „Beschriftung einer Eingabe“. -->
+          <input type="password" id="password" required /> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+        </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
+        <div class="form-group"> <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+          <input type="checkbox" id="admin" /> <!-- Öffnet den HTML-Bereich „Formulareingabe“. -->
+          <label for="admin"> Administrator </label> <!-- Öffnet den HTML-Bereich „Beschriftung einer Eingabe“. -->
+        </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
 
-        <button type="submit">Erstellen</button>
-      </form>
-    </section>
+        <button type="submit">Erstellen</button> <!-- Öffnet den HTML-Bereich „Schaltfläche“. -->
+      </form> <!-- Schließt den HTML-Bereich „Formular“. -->
+    </section> <!-- Schließt den HTML-Bereich „thematischer Abschnitt“. -->
 
-  </main>
+  </main> <!-- Schließt den HTML-Bereich „Hauptinhalt“. -->
   <!-- Kontextmenü für Admin-Aktionen -->
-  <div id="adminMenu"
-    style="display: none; position: absolute; background: white; border: 1px solid #ccc; z-index: 100">
-    <ul style="list-style: none; padding: 10px; margin: 0">
-    </ul>
-  </div>
+  <div id="adminMenu" {# Attribut des HTML-Elements „div“. #}
+    style="display: none; position: absolute; background: white; border: 1px solid #ccc; z-index: 100"> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+    <ul style="list-style: none; padding: 10px; margin: 0"> <!-- Öffnet den HTML-Bereich „ungeordnete Liste“. -->
+    </ul> <!-- Schließt den HTML-Bereich „ungeordnete Liste“. -->
+  </div> <!-- Schließt den HTML-Bereich „struktureller Container“. -->
 
-  <footer style="display: flex; justify-content: space-between; align-items: center; padding: 10px">
+  <footer style="display: flex; justify-content: space-between; align-items: center; padding: 10px"> <!-- Öffnet den HTML-Bereich „Fußbereich“. -->
     <!-- Admin/Nutzer-Wechsel -->
-    <form action="/v2" method="get">
-      <button type="submit" title="Nutzerbereich"
-        style="font-size: 30px; color: inherit; background: none; border: none; cursor: pointer">⬅️</button>
-    </form>
-    <div style="position: absolute; left: 50%; transform: translateX(-50%)">&copy; 2025 Schwimmen 24h. Alle Rechte
-      vorbehalten.</div>
-    <form action="/logout" style="margin-left: auto">
-      <button type="submit" title="Logout"
-        style="font-size: 30px; color: inherit; background: none; border: none; cursor: pointer"><i class="fa-solid fa-right-from-bracket"></i></button>
-    </form>
-  </footer>
+    <form action="/v2" method="get"> <!-- Öffnet den HTML-Bereich „Formular“. -->
+      <button type="submit" title="Nutzerbereich" {# Attribut des HTML-Elements „button“. #}
+        style="font-size: 30px; color: inherit; background: none; border: none; cursor: pointer">⬅️</button> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+    </form> <!-- Schließt den HTML-Bereich „Formular“. -->
+    <div style="position: absolute; left: 50%; transform: translateX(-50%)">&copy; 2025 Schwimmen 24h. Alle Rechte <!-- Öffnet den HTML-Bereich „struktureller Container“. -->
+      vorbehalten.</div> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+    <form action="/logout" style="margin-left: auto"> <!-- Öffnet den HTML-Bereich „Formular“. -->
+      <button type="submit" title="Logout" {# Attribut des HTML-Elements „button“. #}
+        style="font-size: 30px; color: inherit; background: none; border: none; cursor: pointer"><i class="fa-solid fa-right-from-bracket"></i></button> <!-- Enthält den zugehörigen sichtbaren Seiteninhalt. -->
+    </form> <!-- Schließt den HTML-Bereich „Formular“. -->
+  </footer> <!-- Schließt den HTML-Bereich „Fußbereich“. -->
 
-  <script>const schwimmerNrLen = {{schwimmerNrLen}};</script>
-  <script type="module" src="{{ url_for('static', filename='admin.js') }}"></script>
-</body>
+  <script>const schwimmerNrLen = {{schwimmerNrLen}};</script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
+  <script type="module" src="{{ url_for('static', filename='admin.js') }}"></script> <!-- Öffnet den HTML-Bereich „Skriptressource“. -->
+</body> <!-- Schließt den HTML-Bereich „sichtbarer Seiteninhalt“. -->
 
-</html>
+</html> <!-- Schließt den HTML-Bereich „Dokumentwurzel“. -->

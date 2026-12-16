@@ -1,5 +1,6 @@
 {
   "files.associations": {
     "flask_templates/*.js": "jinja"
-  }
+  },
+  "python-envs.defaultEnvManager": "ms-python.python:venv"
 }
