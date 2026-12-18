@@ -4,13 +4,32 @@ Erfassung von geleisteten Bahnen bei einem 24 Stunden schwimmen
 
 ## Szenario
 
-Bei einem 24 Stundenschwimmen sollen digital die geleisteten Bahnen verschiedener Schwimmer innerhalb dieser 24 Stunden auf digitalen Endgeräten erfasst und auf einem zentralen Rechner gesammelt werden.
+Bei einem 24 Stundenschwimmen sollen digital die geleisteten Bahnen verschiedener Schwimmer innerhalb dieser 24 Stunden auf digitalen Endgeräten erfasst und auf einem zentralen Server gesammelt werden.
 Dabei soll die Bedienung möglichst intuitiv sein und die Datensicherheit besonders hoch, so dass selbst bei einem Ausfall des Servers oder eines Endgerätes die Informationen auf mehreren Stellen verteilt gespeichert sind.
 Die Erfassung soll auf möglichst vielen verschiedenen Endgeräten möglich sein (verschiedene Bildschirmgrößen, responsive Design)
 
 ## Quick-Start
 
-### Windows
+Es gibt zwei Betriebsarten mit identischer Oberfläche:
+
+| Betriebsart | Geeignet für |
+|---|---|
+| **PHP/MySQL auf einem Webserver (empfohlen)** | Betrieb über das Internet – die Erfassungsgeräte nutzen mobiles Internet oder ein beliebiges WLAN |
+| Python/SQLite lokal (Windows-Exe oder Source) | Veranstaltungen ohne Internetzugang mit eigenem WLAN und einem Laptop als Server |
+
+### Apache/PHP/MySQL (empfohlen)
+
+Die PHP/MySQL-Variante im Verzeichnis `php/` ist die aktuell favorisierte Betriebsart. Da mobiles Internet inzwischen an nahezu jedem Veranstaltungsort zuverlässig verfügbar ist, entfallen damit eigenes WLAN, ein Server-Laptop vor Ort und die Netzwerkeinrichtung. Die Erfassungsgeräte rufen einfach die Internetadresse auf. Ein üblicher Webspace (Shared Hosting mit PHP und MySQL/MariaDB) reicht aus.
+
+Voraussetzungen: Apache mit `mod_rewrite`, PHP und MySQL/MariaDB.
+
+* Das gesamte Projektverzeichnis hochladen (nicht nur `php/`), `php/` ist der Web-Root
+* Beim Upload per FTP den **Binärmodus** verwenden und prüfen, ob alle Dateien vollständig angekommen sind (insbesondere `static/webfonts/` – fehlen diese, werden die Icons, z.B. Logout und Besen, nicht angezeigt)
+* Datenbank beim Hoster anlegen, Zugangsdaten in der `config.json` eintragen und die Seite aufrufen – die Tabellen und der Benutzer ``admin`` mit dem Passwort ``swim24`` werden automatisch angelegt
+
+Details zur Einrichtung, Konfiguration und den Unterschieden zur Python-Version: [`php/README.md`](php/README.md)
+
+### Windows (lokal, ohne Internet)
 
 * Release als ZIP-Datei auf einem Windows-System herunterladen, entpacken und die Exe-Datei ausführen
 * Der Browser sollte automatisch starten - einloggen mit ``admin`` und ``swim24``
@@ -18,7 +37,7 @@ Die Erfassung soll auf möglichst vielen verschiedenen Endgeräten möglich sein
 * Benutzer anlegen
 * Zur *normalen* Webseite wechseln und ausprobieren (wieder unten links)
 
-### Linux bzw. Source (Python/SQLite)
+### Linux bzw. Source (Python/SQLite, lokal)
 
 * Repository clonen.
 * Dann mit ``pip install -r requirements.txt`` die benötigten Pakete installieren und
@@ -26,14 +45,6 @@ Die Erfassung soll auf möglichst vielen verschiedenen Endgeräten möglich sein
 * Dies startet einen Web-Server auf dem Port 8080, der in der Regel unter ``http://localhost:8080`` mit dem Browser zu erreichen ist.
 
 Eine Basisdatenbank mit dem Benutzer ``admin`` und dem Passwort ``swim24`` wird automatisch angelegt.
-
-### Apache/PHP/MySQL (Alternative für Webserver-Betrieb)
-
-Als Alternative zum Python-Backend gibt es eine vollständige PHP/MySQL-Implementierung im Verzeichnis `php/`. Sie ist als Drop-in-Ersatz konzipiert und teilt sich die gleichen JS-Frontends mit der Python-Version.
-
-Voraussetzungen: Apache mit `mod_rewrite`, PHP und MySQL/MariaDB.
-
-Weitere Details zur Einrichtung, Konfiguration und den Unterschieden zur Python-Version: [`php/README.md`](php/README.md)
 
 ## Normale Verwendung und Test
 
@@ -59,7 +70,9 @@ Im Admin-Bereich unter **Schwimmer → CSV-Import** die Schwimmerdaten laden (si
 
 ### 4. Netzwerk einrichten
 
-Alle Erfassungsgeräte müssen im selben Netzwerk wie der Server erreichbar sein:
+**PHP/MySQL im Internet:** Es ist keine Netzwerkeinrichtung nötig. Die Erfassungsgeräte brauchen nur Internetzugang (mobiles Internet oder ein beliebiges WLAN). Vor dem Wettkampf sollte der Empfang am Beckenrand geprüft werden – kurze Aussetzer sind unkritisch, weil gezählte Bahnen im Gerät zwischengespeichert und später gesendet werden.
+
+**Python/SQLite lokal:** Alle Erfassungsgeräte müssen im selben Netzwerk wie der Server erreichbar sein:
 
 * IP-Adresse des Servers ermitteln (unter Windows: `ipconfig` in der Eingabeaufforderung)
 * Unter Windows ggf. Port 8080 in der Firewall freigeben (Details: [Windows-Firewall](#windows-firewall))
@@ -168,7 +181,8 @@ Standardmäßig bleibt ein eingeloggter Benutzer **24 Stunden** angemeldet, auch
 
 ## Wichtiges für den Live-Betrieb
 
-* Der Rechner auf dem der Server läuft, sollte angepasste Energiesparmodi haben, d.h. nicht in den Standby-Wechseln und auch die Festplatte soll nicht abgeschaltet werden. Dazu z.B. unter Windows ``Energiesparplaneinstellungen ändern`` -> ``Erweiterte Einstellungen ändern`` und dort enstprechende Einstellungen vornehmen
+* Bei Betrieb im Internet (PHP/MySQL): Vor der Veranstaltung prüfen, ob alle Dateien vollständig hochgeladen sind und die Anmeldung auf den Erfassungsgeräten funktioniert. Den Log-Viewer (`/tail.php`, nur für Admins) im Blick behalten
+* Bei lokalem Betrieb: Der Rechner auf dem der Server läuft, sollte angepasste Energiesparmodi haben, d.h. nicht in den Standby-Wechseln und auch die Festplatte soll nicht abgeschaltet werden. Dazu z.B. unter Windows ``Energiesparplaneinstellungen ändern`` -> ``Erweiterte Einstellungen ändern`` und dort enstprechende Einstellungen vornehmen
 * Um in Excel die CSV-Daten zu importieren, erstellt man eine leere Tabelle, wechselt dann in das Menü Daten und dort gibt es einen Reiter Text/CSV-Importieren. Hier kann man auch die Codierung einstellen. In der Regel arbeitet der Server nur mit UTF-8 Daten
 
 ## Konfiguration (config.json)
