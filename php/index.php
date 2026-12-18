@@ -330,18 +330,14 @@ function handle_admin(): void {
         } elseif ($action === 'delete_clients_before') {
             $zeitpunkt = $data['zeitpunkt'] ?? null;
             if (!$zeitpunkt) { json_response(['error' => 'Kein Zeitpunkt'], 400); return; }
-            $db = getDb();
-            $rows = $db->fetchAll("SELECT id FROM clients WHERE zeitpunkt_letzte_aktion < ?", [$zeitpunkt]);
-            $ids = array_column($rows, 'id');
-            $deleted = 0;
-            if ($ids) {
-                $ph = implode(',', array_fill(0, count($ids), '?'));
-                $db->execute("UPDATE actions SET client_id = NULL WHERE client_id IN ($ph)", $ids);
-                $stmt = $db->execute("DELETE FROM clients WHERE id IN ($ph)", $ids);
-                $deleted = $stmt ? $stmt->rowCount() : 0;
+            $ergebnis = loesche_clients_vor((string)$zeitpunkt, (int)($_SESSION['clientID'] ?? 0));
+            if ($ergebnis === null) {
+                Logger::error("Clients vor $zeitpunkt konnten nicht gelöscht werden");
+                json_response(['error' => 'DB-Fehler beim Löschen'], 500);
+                return;
             }
-            Logger::info("$deleted Clients vor $zeitpunkt gelöscht");
-            json_response(['deleted' => $deleted]);
+            Logger::info("{$ergebnis['deleted']} Clients vor $zeitpunkt gelöscht, {$ergebnis['kept']} wegen Verweisen behalten");
+            json_response($ergebnis);
             return;
         } elseif ($action === 'get_table_swimmer') {
             Logger::info("Tabelle schwimmer wird abgerufen");
@@ -587,6 +583,16 @@ function handle_action(): void {
     try {
         $clientid = $_SESSION['clientID'] ?? -1;
         $user_id  = (int)($_SESSION['user_id'] ?? 0);
+        if ($clientid > 0) {
+            if (client_existiert((int)$clientid)) {
+                update_client_aktion((int)$clientid);
+            } else {
+                // Client wurde in der Admin-Ansicht gelöscht – neu anlegen, sonst scheitern Actions am Fremdschlüssel
+                $clientid = erstelle_client($_SERVER['REMOTE_ADDR'], $user_id ?: null);
+                $_SESSION['clientID'] = $clientid;
+                Logger::info("Client fehlte in der DB – neue Client-ID $clientid vergeben");
+            }
+        }
         $actions  = json_decode(file_get_contents('php://input'), true);
         if (!is_array($actions)) { http_response_code(400); echo 'Ungültige JSON-Daten'; return; }
 

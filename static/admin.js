@@ -373,7 +373,7 @@ function renderClientTable() {
                 td.addEventListener('click', () => {
                     const ts = value;
                     const readable = ts ? new Date(ts).toLocaleString('de-DE') : ts;
-                    if (confirm(`Alle Clients löschen, die vor dem ${readable} zuletzt aktiv waren?\n\nClient ${entry.id} (${entry.ip}) und neuere Clients bleiben erhalten.`)) {
+                    if (confirm(`Alle Clients löschen, die vor dem ${readable} zuletzt aktiv waren?\n\nClient ${entry.id} (${entry.ip}) und neuere Clients bleiben erhalten.\nClients, auf die noch Aktionen oder Schwimmer verweisen, bleiben ebenfalls erhalten.`)) {
                         fetch('/admin', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
@@ -381,7 +381,11 @@ function renderClientTable() {
                         })
                         .then(r => r.json())
                         .then(result => {
-                            showStatusMessage(`${result.deleted} Client(s) gelöscht`);
+                            if (result.error) {
+                                showStatusMessage(`Fehler: ${result.error}`, false);
+                                return;
+                            }
+                            showStatusMessage(`${result.deleted} Client(s) gelöscht, ${result.kept} wegen Verweisen behalten`);
                             clientDeleteMode = false;
                             showClientTable();
                         })

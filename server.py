@@ -257,9 +257,12 @@ def admin():
             zeitpunkt = data.get('zeitpunkt')
             if not zeitpunkt:
                 return "Kein Zeitpunkt angegeben", 400
-            deleted = db.delete_clients_before(zeitpunkt)
-            logging.info(f"{deleted} Clients vor {zeitpunkt} gelöscht")
-            return jsonify({'deleted': deleted}), 200
+            ergebnis = db.delete_clients_before(zeitpunkt, session.get('clientID', 0))
+            if ergebnis is None:
+                logging.error(f"Clients vor {zeitpunkt} konnten nicht gelöscht werden")
+                return jsonify({'error': 'DB-Fehler beim Löschen'}), 500
+            logging.info(f"{ergebnis['deleted']} Clients vor {zeitpunkt} gelöscht, {ergebnis['kept']} wegen Verweisen behalten")
+            return jsonify(ergebnis), 200
         elif action == 'get_table_swimmer':
             logging.info("Tabelle swimmer wird abgerufen")
             #print(db.liste_tabelle('schwimmer'))
@@ -494,6 +497,14 @@ def action():
         db.use(get_db())
         clientid = session.get("clientID",-1)
         user = session.get("user","unknown")
+        if clientid > 0:
+            if db.client_existiert(clientid):
+                db.update_client_aktion(clientid)
+            else:
+                # Client wurde in der Admin-Ansicht gelöscht – neu anlegen, damit Actions einen gültigen Verweis haben
+                clientid = db.erstelle_client(request.remote_addr)
+                session['clientID'] = clientid
+                logging.info(f"Client fehlte in der DB – neue Client-ID {clientid} vergeben")
         actions = request.get_json()
         print("Empfangene Actions:", actions)
 
