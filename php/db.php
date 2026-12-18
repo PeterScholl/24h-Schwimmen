@@ -269,6 +269,32 @@ function update_client_aktion(int $client_id): void {
     $db->execute("UPDATE clients SET zeitpunkt_letzte_aktion = ? WHERE id = ?", [date('c'), $client_id]);
 }
 
+function client_existiert(int $client_id): bool {
+    $db = getDb();
+    return $db->fetchOne("SELECT 1 FROM clients WHERE id = ?", [$client_id]) !== null;
+}
+
+// Löscht nur Clients, auf die weder Actions noch Schwimmer verweisen – Verweise bleiben so vollständig erhalten.
+// Gibt ['deleted' => n, 'kept' => m] zurück oder null bei DB-Fehler.
+function loesche_clients_vor(string $zeitpunkt, int $ausser_client_id): ?array {
+    $db = getDb();
+    $row = $db->fetchOne(
+        "SELECT COUNT(*) AS n FROM clients WHERE zeitpunkt_letzte_aktion < ? AND id <> ?",
+        [$zeitpunkt, $ausser_client_id]
+    );
+    if ($row === null) return null;
+    $stmt = $db->execute(
+        "DELETE FROM clients
+          WHERE zeitpunkt_letzte_aktion < ? AND id <> ?
+            AND NOT EXISTS (SELECT 1 FROM actions   a WHERE a.client_id = clients.id)
+            AND NOT EXISTS (SELECT 1 FROM schwimmer s WHERE s.erstellt_von_client_id = clients.id)",
+        [$zeitpunkt, $ausser_client_id]
+    );
+    if ($stmt === null) return null;
+    $geloescht = $stmt->rowCount();
+    return ['deleted' => $geloescht, 'kept' => (int)$row['n'] - $geloescht];
+}
+
 // ========================
 // Benutzer
 // ========================

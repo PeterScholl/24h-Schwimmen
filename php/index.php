@@ -1,21 +1,41 @@
 <?php
-session_start();
-
 if (php_sapi_name() === 'cli-server') {
     error_reporting(E_ALL);
     ini_set('log_errors', '1');
     ini_set('display_errors', '0');
 }
 
-require_once __DIR__ . '/logger.php';
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/logger.php';
+
+$_session_lifetime_s = (int)(($config['session_lifetime_h'] ?? 24) * 3600);
+ini_set('session.gc_maxlifetime', $_session_lifetime_s);
+session_set_cookie_params(['lifetime' => $_session_lifetime_s, 'samesite' => 'Lax']);
+session_start();
 require_once __DIR__ . '/db.php';
 
 Logger::init(__DIR__ . '/../data/serverlog_php.log');
 
-$db = getDb();
-init_db();
-ensure_admin_user();
+try {
+    $db = getDb();
+    init_db();
+    ensure_admin_user();
+} catch (\Throwable $e) {
+    Logger::error('Datenbankverbindung fehlgeschlagen: ' . $e->getMessage());
+    http_response_code(503);
+    echo '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
+        <title>Datenbankfehler</title>
+        <style>body{font-family:sans-serif;max-width:600px;margin:80px auto;padding:0 20px}
+        h1{color:#c0392b}</style></head><body>
+        <h1>&#9888; Datenbankverbindung fehlgeschlagen</h1>
+        <p>Der Server kann keine Verbindung zur Datenbank herstellen.</p>
+        <p>Bitte die Datenbankzugangsdaten in der <code>config.json</code> pr&uuml;fen
+        (<code>db_host</code>, <code>db_name</code>, <code>db_user</code>, <code>db_pass</code>)
+        und den Administrator informieren.</p>
+        <p><small>Details stehen in der Logdatei <code>data/serverlog_php.log</code>.</small></p>
+        </body></html>';
+    exit;
+}
 
 // Auth-Middleware
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -26,15 +46,15 @@ if (!isset($_SESSION['user']) && $path !== '/login') {
 
 // Router
 switch ($path) {
-    case '/':          header('Location: /v2'); exit;
+    case '/':          header('Location: /v3'); exit;
     case '/login':     handle_login();     break;
     case '/logout':    handle_logout();    break;
     case '/admin':     handle_admin();     break;
     case '/backupsql': handle_backupsql(); break;
-    case '/v1':        handle_v1();        break;
     case '/v2':        handle_v2();        break;
-    case '/main.js':       handle_main_js();    break;
+    case '/v3':        handle_v3();        break;
     case '/main_v2.js':    handle_main_v2_js(); break;
+    case '/main_v3.js':    handle_main_v3_js(); break;
     case '/view.js':       handle_view_js();    break;
     case '/view2.js':      handle_view2_js();   break;
     case '/view':          handle_view();        break;
@@ -52,6 +72,7 @@ switch ($path) {
 // ===================================================
 
 function render_template(string $name, array $vars = []): void {
+    header('Content-Type: text/html; charset=utf-8');
     extract($vars, EXTR_SKIP);
     include __DIR__ . '/templates/' . $name . '.php';
 }
@@ -255,6 +276,18 @@ function handle_admin(): void {
             echo 'Erfolg';
             return;
 
+        } elseif ($action === 'create_swimmer') {
+            $nummer = isset($data['nummer']) ? (int)$data['nummer'] : null;
+            if (!$nummer) { http_response_code(400); echo 'Keine Schwimmernummer angegeben'; return; }
+            if (lies_schwimmer($nummer)) { http_response_code(409); echo "Schwimmer $nummer existiert bereits"; return; }
+            $vorname  = trim($data['vorname']  ?? '');
+            $nachname = trim($data['nachname'] ?? '');
+            $gruppe   = trim($data['gruppe']   ?? '');
+            $istKind  = in_array($data['istKind'] ?? 0, [true, 1, '1', 'true', 'True'], true) ? 1 : 0;
+            Logger::info("Schwimmer $nummer wird angelegt");
+            erstelle_schwimmer($nummer, 0, $vorname, $nachname, $istKind, $gruppe, 0, 0, 0, 1);
+            echo 'Erfolg';
+            return;
         } elseif ($action === 'edit_swimmer') {
             $nummer = $data['nummer'] ?? null;
             if (!$nummer) { http_response_code(400); echo 'Keine Schwimmernummer angegeben'; return; }
@@ -293,6 +326,18 @@ function handle_admin(): void {
         } elseif ($action === 'get_table_clients') {
             Logger::info("Tabelle clients wird abgerufen");
             json_response(liste_tabelle('clients'));
+            return;
+        } elseif ($action === 'delete_clients_before') {
+            $zeitpunkt = $data['zeitpunkt'] ?? null;
+            if (!$zeitpunkt) { json_response(['error' => 'Kein Zeitpunkt'], 400); return; }
+            $ergebnis = loesche_clients_vor((string)$zeitpunkt, (int)($_SESSION['clientID'] ?? 0));
+            if ($ergebnis === null) {
+                Logger::error("Clients vor $zeitpunkt konnten nicht gelöscht werden");
+                json_response(['error' => 'DB-Fehler beim Löschen'], 500);
+                return;
+            }
+            Logger::info("{$ergebnis['deleted']} Clients vor $zeitpunkt gelöscht, {$ergebnis['kept']} wegen Verweisen behalten");
+            json_response($ergebnis);
             return;
         } elseif ($action === 'get_table_swimmer') {
             Logger::info("Tabelle schwimmer wird abgerufen");
@@ -390,6 +435,38 @@ function handle_admin(): void {
             json_response(['status' => 'ok', 'importiert' => $neu + $aktualisiert, 'neu' => $neu, 'aktualisiert' => $aktualisiert]);
             return;
 
+        } elseif ($action === 'get_config') {
+            $editable = ['default_admin_pass','laenge_schwimmerNr_digits','laenge_bahn_m',
+                         'fade_time_s','mobile_cards_col','view2_page_interval_s','startzeit',
+                         'swimmer_list_update_interval_s','max_bahnen','v3_timer_dauer_ms','v3_senden_btn',
+                         'v3_sende_intervall_ms','session_lifetime_h',
+                         'db_host','db_name','db_user','db_pass'];
+            $result = [];
+            foreach ($editable as $k) { if (array_key_exists($k, $config)) $result[$k] = $config[$k]; }
+            json_response($result);
+            return;
+
+        } elseif ($action === 'save_config') {
+            $editable = ['default_admin_pass','laenge_schwimmerNr_digits','laenge_bahn_m',
+                         'fade_time_s','mobile_cards_col','view2_page_interval_s','startzeit',
+                         'swimmer_list_update_interval_s','max_bahnen','v3_timer_dauer_ms','v3_senden_btn',
+                         'v3_sende_intervall_ms','session_lifetime_h',
+                         'db_host','db_name','db_user','db_pass'];
+            $numberKeys = ['laenge_schwimmerNr_digits','laenge_bahn_m','fade_time_s',
+                           'mobile_cards_col','view2_page_interval_s','swimmer_list_update_interval_s',
+                           'max_bahnen','v3_timer_dauer_ms','v3_senden_btn','v3_sende_intervall_ms','session_lifetime_h'];
+            $updates = array_intersect_key($data, array_flip($editable));
+            if (empty($updates)) { http_response_code(400); echo 'Keine bekannten Schlüssel übergeben'; return; }
+            foreach ($numberKeys as $k) {
+                if (array_key_exists($k, $updates)) $updates[$k] = (int)$updates[$k];
+            }
+            $config = array_merge($config, $updates);
+            $configPath = __DIR__ . '/../config.json';
+            file_put_contents($configPath, json_encode($config, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+            Logger::info('Konfiguration gespeichert: ' . implode(', ', array_keys($updates)));
+            echo 'Konfiguration gespeichert';
+            return;
+
         } elseif ($action) {
             Logger::error("Unbekannte Admin-Action: $action");
             http_response_code(400); echo "Unknown Action $action";
@@ -406,18 +483,6 @@ function handle_admin(): void {
     ]);
 }
 
-function handle_v1(): void {
-    global $config;
-    render_template('index_v1', [
-        'user_role'    => $_SESSION['user_role'] ?? '',
-        'userrealname' => $_SESSION['realname']  ?? 'Unbekannt',
-        'username'     => $_SESSION['user']       ?? 'unknown',
-        'clientID'     => $_SESSION['clientID']   ?? '--',
-        'debugfunktion' => ($_GET['dbgfkt'] ?? '') === 'true',
-        'card_font_size' => $_GET['size'] ?? '5',
-    ]);
-}
-
 function handle_v2(): void {
     global $config;
     render_template('index_v2', [
@@ -431,26 +496,48 @@ function handle_v2(): void {
     ]);
 }
 
-function handle_main_js(): void {
+function handle_v3(): void {
     global $config;
-    header('Content-Type: application/javascript; charset=utf-8');
-    $js = file_get_contents(__DIR__ . '/../flask_templates/main.js');
-    $js = str_replace('{{schwimmerNrLen}}', $config['laenge_schwimmerNr_digits'], $js);
-    echo $js;
+    render_template('index_v3', [
+        'user_role'       => $_SESSION['user_role'] ?? '',
+        'userrealname'    => $_SESSION['realname']  ?? 'Unbekannt',
+        'username'        => $_SESSION['user']       ?? 'unknown',
+        'clientID'        => $_SESSION['clientID']   ?? '--',
+        'debugfunktion'   => ($_GET['dbgfkt'] ?? '') === 'true',
+        'card_font_size'  => $_GET['size'] ?? '5',
+        'mobile_cards_col' => $config['mobile_cards_col'] ?? 2,
+        'max_bahnen'       => $config['max_bahnen'] ?? 4,
+    ]);
 }
 
 function handle_main_v2_js(): void {
     global $config;
     header('Content-Type: application/javascript; charset=utf-8');
+    header('Cache-Control: no-store');
     $js = file_get_contents(__DIR__ . '/../flask_templates/main_v2.js');
     $js = str_replace('{{schwimmerNrLen}}', $config['laenge_schwimmerNr_digits'], $js);
     $js = str_replace('{{fadeTime}}',       $config['fade_time_s'] ?? 0,          $js);
     echo $js;
 }
 
+function handle_main_v3_js(): void {
+    global $config;
+    header('Content-Type: application/javascript; charset=utf-8');
+    header('Cache-Control: no-store');
+    $js = file_get_contents(__DIR__ . '/../flask_templates/main_v3.js');
+    $js = str_replace('{{schwimmerNrLen}}', $config['laenge_schwimmerNr_digits'],    $js);
+    $js = str_replace('{{maxBahnen}}',      $config['max_bahnen'] ?? 4,              $js);
+    $js = str_replace('{{fadeTime}}',       $config['fade_time_s'] ?? 0,             $js);
+    $js = str_replace('{{timerDauerMs}}',   $config['v3_timer_dauer_ms'] ?? 5000,   $js);
+    $js = str_replace('{{v3SendenBtn}}',       $config['v3_senden_btn'] ?? 0,          $js);
+    $js = str_replace('{{v3SendeIntervallMs}}', $config['v3_sende_intervall_ms'] ?? 30000, $js);
+    echo $js;
+}
+
 function handle_view_js(): void {
     global $config;
     header('Content-Type: application/javascript; charset=utf-8');
+    header('Cache-Control: no-store');
     $js = file_get_contents(__DIR__ . '/../flask_templates/view.js');
     $js = str_replace('{{bahnlaenge}}',           $config['laenge_bahn_m'],                          $js);
     $js = str_replace('{{startzeit}}',            $config['startzeit'] ?? '2000-01-01T00:00:00Z',    $js);
@@ -461,6 +548,7 @@ function handle_view_js(): void {
 function handle_view2_js(): void {
     global $config;
     header('Content-Type: application/javascript; charset=utf-8');
+    header('Cache-Control: no-store');
     $js = file_get_contents(__DIR__ . '/../flask_templates/view2.js');
     $js = str_replace('{{bahnlaenge}}',            $config['laenge_bahn_m'],                          $js);
     $js = str_replace('{{page_interval}}',         $config['view2_page_interval_s'] ?? 10,            $js);
@@ -495,6 +583,16 @@ function handle_action(): void {
     try {
         $clientid = $_SESSION['clientID'] ?? -1;
         $user_id  = (int)($_SESSION['user_id'] ?? 0);
+        if ($clientid > 0) {
+            if (client_existiert((int)$clientid)) {
+                update_client_aktion((int)$clientid);
+            } else {
+                // Client wurde in der Admin-Ansicht gelöscht – neu anlegen, sonst scheitern Actions am Fremdschlüssel
+                $clientid = erstelle_client($_SERVER['REMOTE_ADDR'], $user_id ?: null);
+                $_SESSION['clientID'] = $clientid;
+                Logger::info("Client fehlte in der DB – neue Client-ID $clientid vergeben");
+            }
+        }
         $actions  = json_decode(file_get_contents('php://input'), true);
         if (!is_array($actions)) { http_response_code(400); echo 'Ungültige JSON-Daten'; return; }
 
@@ -586,8 +684,14 @@ function handle_action(): void {
                         Logger::info("ACT: Schwimmer $nummer nicht gefunden – status=$status (value=$value)");
                         $results[] = ['kommando' => 'ACT', 'status' => $status, 'nummer' => $nummer, 'value' => $value];
                     } else {
-                        Logger::error("ACT: Schwimmer $nummer konnte nicht aktualisiert werden");
-                        $results[] = ['kommando' => 'ACT', 'status' => 'FEHLER', 'nummer' => $nummer, 'value' => $value];
+                        $existing = lies_schwimmer($nummer);
+                        if ($existing && (int)$existing['aktiv'] === $value) {
+                            Logger::info("ACT: Schwimmer $nummer hat aktiv=$value bereits – idempotent OK");
+                            $results[] = ['kommando' => 'ACT', 'status' => 'erfolgreich', 'nummer' => $nummer, 'value' => $value];
+                        } else {
+                            Logger::error("ACT: Schwimmer $nummer konnte nicht aktualisiert werden");
+                            $results[] = ['kommando' => 'ACT', 'status' => 'FEHLER', 'nummer' => $nummer, 'value' => $value];
+                        }
                     }
                 } catch (\Throwable $e) {
                     Logger::info("Fehler bei ACT-Parametern: " . $e->getMessage());

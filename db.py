@@ -502,6 +502,33 @@ def update_client_aktion(client_id):
     params = (datetime.now().isoformat(), client_id)
     _local.instance.execute(query, params)
 
+def client_existiert(client_id):
+    """Prüft, ob es einen Client mit dieser ID gibt."""
+    return _local.instance.fetchone("SELECT 1 FROM clients WHERE id = ?", (client_id,)) is not None
+
+def delete_clients_before(zeitpunkt, ausser_client_id=0):
+    """
+    Löscht Clients, deren zeitpunkt_letzte_aktion vor dem angegebenen Zeitpunkt liegt,
+    sofern weder Actions noch Schwimmer auf sie verweisen. Verweise bleiben so vollständig erhalten.
+    Gibt {'deleted': n, 'kept': m} zurück oder None bei DB-Fehler.
+    """
+    row = _local.instance.fetchone(
+        "SELECT COUNT(*) AS n FROM clients WHERE zeitpunkt_letzte_aktion < ? AND id <> ?",
+        (zeitpunkt, ausser_client_id)
+    )
+    if row is None:
+        return None
+    cursor = _local.instance.execute('''
+        DELETE FROM clients
+         WHERE zeitpunkt_letzte_aktion < ? AND id <> ?
+           AND NOT EXISTS (SELECT 1 FROM actions   a WHERE a.client_id = clients.id)
+           AND NOT EXISTS (SELECT 1 FROM schwimmer s WHERE s.erstellt_von_client_id = clients.id)
+    ''', (zeitpunkt, ausser_client_id))
+    if cursor is None:
+        return None
+    geloescht = cursor.rowcount
+    return {'deleted': geloescht, 'kept': row['n'] - geloescht}
+
 #========================
 #    Abschnitt: Benutzer
 #======================== 

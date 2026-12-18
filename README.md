@@ -18,14 +18,22 @@ Die Erfassung soll auf möglichst vielen verschiedenen Endgeräten möglich sein
 * Benutzer anlegen
 * Zur *normalen* Webseite wechseln und ausprobieren (wieder unten links)
 
-### Linux bzw. Source
+### Linux bzw. Source (Python/SQLite)
 
 * Repository clonen.
 * Dann mit ``pip install -r requirements.txt`` die benötigten Pakete installieren und
-* die Datei ``wsgiserverwin.py`` oder ``wsgiserver.py`` bzw ausführen.
+* die Datei ``wsgiserverwin.py`` ausführen.
 * Dies startet einen Web-Server auf dem Port 8080, der in der Regel unter ``http://localhost:8080`` mit dem Browser zu erreichen ist.
 
 Eine Basisdatenbank mit dem Benutzer ``admin`` und dem Passwort ``swim24`` wird automatisch angelegt.
+
+### Apache/PHP/MySQL (Alternative für Webserver-Betrieb)
+
+Als Alternative zum Python-Backend gibt es eine vollständige PHP/MySQL-Implementierung im Verzeichnis `php/`. Sie ist als Drop-in-Ersatz konzipiert und teilt sich die gleichen JS-Frontends mit der Python-Version.
+
+Voraussetzungen: Apache mit `mod_rewrite`, PHP und MySQL/MariaDB.
+
+Weitere Details zur Einrichtung, Konfiguration und den Unterschieden zur Python-Version: [`php/README.md`](php/README.md)
 
 ## Normale Verwendung und Test
 
@@ -68,7 +76,7 @@ Um die Erfassung ohne echte Schwimmer zu testen, gibt es eine automatische Klick
 1. Erfassungsseite mit dem URL-Parameter `?dbgfkt=true` laden:
 
    ```text
-   http://<server>:8080/v2?dbgfkt=true
+   http://<server>:8080/v3?dbgfkt=true
    ```
 
 2. Auf die Überschrift **24h-Schwimmen** klicken — die Seite beginnt dann, Bahnen automatisch zu registrieren und an den Server zu senden.
@@ -89,6 +97,75 @@ Um nach einem Testlauf mit einem leeren Datenbestand zu starten:
 
 Optional: Die Logdatei `data/serverlog.log` löschen, damit das Log beim Live-Betrieb sauber beginnt.
 
+## Bedienung der Erfassungsseite (v3)
+
+Die Erfassungsseite unter `/v3` ist der aktuelle Standard und für den Einsatz auf Tablets und Smartphones optimiert. Die ältere Oberfläche `/v2` ist weiterhin erreichbar, wird aber nicht mehr weiterentwickelt.
+
+### Bahnauswahl
+
+In der Kopfzeile befinden sich runde Toggle-Buttons mit den Zahlen 1 bis `max_bahnen` (konfigurierbar, Standard: 4). Ein Tipp auf einen Button wählt die entsprechende Bahn aus (weißer Hintergrund = aktiv), ein erneuter Tipp hebt die Auswahl auf. Es können mehrere Bahnen gleichzeitig betreut werden. Nach dem Einloggen ist Bahn 1 standardmäßig ausgewählt.
+
+Ist kein Button aktiv, werden keine Schwimmerkarten angezeigt.
+
+### Fremdbahnen entfernen (Besen-Symbol 🧹)
+
+Sobald Schwimmer von anderen Bahnen in der Ansicht sichtbar sind (hellblauer Hintergrund), erscheint rechts neben den Bahnbuttons ein Besen-Symbol. Ein Tipp darauf entfernt alle Schwimmerkarten von Fremdbahnen sofort aus der lokalen Ansicht.
+
+### Automatisches Aufräumen inaktiver Schwimmer (`fade_time_s`)
+
+Ist `fade_time_s` in der `config.json` auf einen Wert größer 0 gesetzt, werden Schwimmerkarten nach dieser Anzahl Sekunden ohne Interaktion automatisch ausgegraut und auf Bahn 0 verschoben. Das Besen-Symbol erscheint daraufhin automatisch. Ein Tipp auf den Besen entfernt alle ausgegrautem Karten aus der Ansicht.
+
+Ein Klick auf eine ausgegrautem Karte (Timer-Start) reaktiviert sie: der Inaktivitätszähler wird zurückgesetzt und die Karte erscheint beim nächsten Zählen wieder normal.
+
+### Bahn zählen (Timer)
+
+Ein Tipp auf eine Schwimmerkarte startet einen Timer (Standard: 5 Sekunden, einstellbar über `v3_timer_dauer_ms`). Die Karte färbt sich blau. Nach Ablauf landet die Aktion in der Warteschlange — der eigentliche Sendevorgang erfolgt dann gebündelt im konfigurierbaren Intervall (`v3_sende_intervall_ms`, Standard: 30 Sekunden). Durch erneutes Antippen innerhalb der Timer-Zeit wird der Klick abgebrochen — die Karte wird wieder normal dargestellt, ohne dass eine Bahn gezählt wurde.
+
+### Senden-Button (optional)
+
+Ist `v3_senden_btn` in der Konfiguration aktiviert, erscheint oben rechts neben dem ⓘ-Button ein grüner **Senden**-Button mit einem Zähler für ausstehende Kachelklicks. Ein Tipp darauf feuert alle laufenden Timer sofort ab und überträgt die Actions unmittelbar an den Server — ohne auf den automatischen Timer zu warten.
+
+### Schwimmer hinzufügen
+
+Der **+**-Button oben links öffnet einen Dialog zur Eingabe einer Schwimmernummer. Der Schwimmer erscheint danach in der Kachelansicht.
+
+### Kontextmenü
+
+Ein langer Druck (Touch) oder Rechtsklick auf eine Schwimmerkarte öffnet ein Kontextmenü:
+
+| Option | Funktion |
+| --- | --- |
+| Runde abziehen | Zieht eine bereits gezählte Bahn wieder ab |
+| Bahnanzahl zurücksetzen | Setzt die Bahnanzahl auf 0 (Timer läuft 5 s, während dieser Zeit abbrechbar) |
+| Schwimmer\*innen entfernen | Setzt den Schwimmer auf inaktiv (verschwindet aus der Ansicht) |
+
+### Backup-Download
+
+Unten links neben dem ⚙️-Admin-Button befindet sich ein Download-Symbol. Darüber kann jederzeit ein JSON-Backup aller seit dem Login empfangenen Aktionen heruntergeladen werden. Dieses Backup kann im Admin-Bereich unter **Aktionen → JSON-Import** wieder eingespielt werden (siehe auch [Notizen für Notfall-Recovery](#notizen-für-notfall-recovery)).
+
+### Datenpersistenz: localStorage und Session
+
+#### Automatische Zwischenspeicherung (localStorage)
+
+Alle noch nicht erfolgreich an den Server übertragenen Aktionen werden automatisch im `localStorage` des Browsers gesichert. Wird die Seite unbeabsichtigt neu geladen — z. B. durch Verbindungsverlust, versehentlichen Refresh oder Browser-Absturz — stellt die Seite beim nächsten Start diese Aktionen automatisch wieder her und versucht, sie sofort zu übertragen. Eine kurze Statusmeldung (`"X ungesendete Aktion(en) aus lokalem Speicher geladen"`) erscheint, wenn Daten wiederhergestellt wurden.
+
+Zusätzlich wird die aktuell gewählte Bahnauswahl mitgespeichert, so dass nach einem Reload dieselben Bahnen wieder aktiv sind.
+
+Der lokale Zustand verfällt nach **24 Stunden** (gleiche Dauer wie die Session, Konstante `LS_TTL_MS` in `static/main_v3.js`). Ältere Einträge werden beim nächsten Seitenstart automatisch verworfen.
+
+#### Implementierungshinweis (für Entwickler)
+
+Die Persistenzlogik ist in zwei Funktionen in `flask_templates/main_v3.js` gebündelt:
+
+* `saveState()` — serialisiert alle noch nicht übertragenen Actions und `verwaltete_bahnen` als JSON in `localStorage`. Wird aufgerufen, sobald neue Aktionen anfallen (`updateFormIsDirty(true)`), nach erfolgreicher Übertragung (zum Leeren des gespeicherten Zustands) sowie bei jeder Änderung der Bahnauswahl (`toggleBahn()`).
+* `restoreState()` — liest den gespeicherten Zustand beim Seitenstart, prüft den Timestamp gegen die TTL, fügt gefundene Actions in das `actions`-Array ein und stellt die Bahnauswahl wieder her. Wird direkt nach `initBahnButtons()` aufgerufen, bevor der erste Server-Request (`fetchSchwimmer()`) startet.
+
+#### Session-Dauer
+
+Standardmäßig bleibt ein eingeloggter Benutzer **24 Stunden** angemeldet, auch wenn der Browser zwischenzeitlich geschlossen wurde. Die Dauer ist über den Konfigurationsparameter `session_lifetime_h` (in `config.json` oder über den Admin-Bereich → **Konfiguration**) einstellbar.
+
+> **Einschränkung:** Der `localStorage` ist browser- und gerätespezifisch. Wechselt man das Gerät oder den Browser, ist kein lokaler Zustand vorhanden — in diesem Fall hilft der [Backup-Download](#backup-download) als manuelle Sicherung.
+
 ## Wichtiges für den Live-Betrieb
 
 * Der Rechner auf dem der Server läuft, sollte angepasste Energiesparmodi haben, d.h. nicht in den Standby-Wechseln und auch die Festplatte soll nicht abgeschaltet werden. Dazu z.B. unter Windows ``Energiesparplaneinstellungen ändern`` -> ``Erweiterte Einstellungen ändern`` und dort enstprechende Einstellungen vornehmen
@@ -104,13 +181,24 @@ Die Datei `config.json` im Projektverzeichnis enthält alle serverseitigen Einst
 | `default_admin_pass` | `"swim24"` | Initiales Passwort für den Admin-Benutzer |
 | `laenge_schwimmerNr_digits` | `3` | Anzahl Stellen der Schwimmernummer (z. B. 3 → 001–999) |
 | `laenge_bahn_m` | `100` | Länge einer Bahn in Metern (für Streckenberechnung) |
-| `fade_time_s` | `600` | **Nur v2-Oberfläche** (`/v2`): Sekunden seit dem letzten Klick, nach denen eine Schwimmerkarte blass dargestellt wird. Beim nächsten Betätigen von „Senden" wird der Schwimmer automatisch von der Bahn entfernt. `0` oder `-1` deaktiviert das Feature. |
+| `fade_time_s` | `600` | Sekunden ohne Interaktion, nach denen eine Schwimmerkarte ausgegraut und auf Bahn 0 verschoben wird (v3) bzw. blass dargestellt und beim nächsten Senden entfernt wird (v2). `0` deaktiviert das Feature. |
 | `mobile_cards_col` | `2` | **Nur v2-Oberfläche**: Anzahl Schwimmerkarten pro Zeile auf kleinen Bildschirmen (≤ 600 px Breite). |
 | `view2_page_interval_s` | `10` | **View2-Seite** (`/view2`): Sekunden pro Seite bei aktiviertem Auto-Weiterblättern (Shift-Lock-Modus). |
 | `startzeit` | `"2025-06-14T08:00:00Z"` | **View- und View2-Seite**: Startzeitpunkt des Schwimmens als UTC-ISO-Timestamp. Legt den Beginn der Spezialzeiten (Tag1, Geisterstunde, Gute Nacht, Frühaufsteher, Tag2) fest. |
 | `swimmer_list_update_interval_s` | `600` | **View- und View2-Seite**: Intervall in Sekunden, in dem die Schwimmerliste neu vom Server abgefragt wird. Stellt sicher, dass während des Wettkampfs neu angelegte Schwimmer automatisch in der Anzeige erscheinen, ohne manuellen Reload. `0` deaktiviert das automatische Neuladen; ein manuelles Laden der Schwimmerliste ist jederzeit per `Shift+S` möglich. |
+| `max_bahnen` | `4` | **Erfassungsseite v3** (`/v3`): Anzahl der Bahnen, die auf der Erfassungsseite als runde Toggle-Buttons angezeigt werden (Buttons 1 bis `max_bahnen`). |
+| `v3_timer_dauer_ms` | `5000` | **Erfassungsseite v3**: Wartezeit in Millisekunden nach einem Kachelklick, bevor die Aktion in die Warteschlange eingereiht wird. In dieser Zeit kann der Klick durch einen zweiten Klick auf dieselbe Kachel rückgängig gemacht werden. |
+| `v3_sende_intervall_ms` | `30000` | **Erfassungsseite v3**: Intervall in Millisekunden, in dem alle ausstehenden Aktionen gebündelt an den Server übertragen werden. Aktionen landen zunächst in einer Warteschlange (nach Ablauf von `v3_timer_dauer_ms`) und werden erst in diesem Rhythmus gesendet. |
+| `v3_senden_btn` | `0` | **Erfassungsseite v3**: `1` = Senden-Button oben rechts einblenden. Der Button überträgt alle ausstehenden Kachelklicks sofort, ohne den automatischen Timer abzuwarten. `0` = Button ausgeblendet. |
+| `session_lifetime_h` | `24` | Dauer einer Anmelde-Session in Stunden. Nach Ablauf dieser Zeit wird beim nächsten Seitenaufruf erneut nach dem Passwort gefragt. Änderung erfordert Neustart des Flask-Servers; beim PHP-Backend wirkt sie sofort beim nächsten Login. |
 
 Änderungen an `config.json` werden erst nach einem Neustart des Servers wirksam.
+
+## Schwimmer manuell anlegen
+
+Im Admin-Bereich unter **Schwimmer** befindet sich neben dem CSV-Button ein **+ Anlegen**-Button. Darüber lässt sich ein einzelner Schwimmer direkt ohne CSV-Import erfassen.
+
+Im Dialog werden Nummer (Pflicht), Vorname, Nachname, Gruppe und das Kind-Flag eingegeben. Existiert die Nummer bereits, wird eine Fehlermeldung angezeigt und kein Eintrag erzeugt.
 
 ## Schwimmer-Import (CSV)
 
@@ -206,8 +294,8 @@ Erzeugt die Datei `view_backup.json` mit allen bisher empfangenen Aktionen und d
 
 ### Lokaler JSON-Download (Erfassungsgerät)
 
-**Wo:** Haupt-Erfassungsseite (`/`)  
-**Auslöser:** Schaltfläche „Download JSON"
+**Wo:** Erfassungsseite (`/v3`), Download-Symbol unten links  
+**Auslöser:** Schaltfläche mit Download-Symbol (⬇) neben dem Admin-Button
 
 Speichert den lokalen Zustand des Erfassungsgeräts (aktive Schwimmer, zwischengespeicherte Aktionen, Statusmeldungen) als `24hschwimmen.json`. Nützlich zur Fehlerdiagnose oder als Sicherungskopie, falls Aktionen noch nicht übertragen wurden.
 
@@ -222,9 +310,9 @@ Lädt die vollständige SQLite-Datenbank als `backup.sql` herunter (nur für Adm
 
 ### Szenario: Server ausgefallen, Erfassungsgeräte laufen noch
 
-Fällt der Server während des Wettkampfs aus, können die Erfassungsgeräte (`/v2`) weiter lokal klicken — die Actions werden im Browser zwischengespeichert und beim nächsten erfolgreichen Senden automatisch nachübertragen. Sobald der Server wieder erreichbar ist, ist in der Regel keine manuelle Aktion nötig.
+Fällt der Server während des Wettkampfs aus, können die Erfassungsgeräte weiter lokal klicken. Die v3-Oberfläche speichert alle noch nicht übertragenen Actions automatisch im `localStorage` des Browsers. Wird die Seite neu geladen, stellt sie diese Actions automatisch wieder her und überträgt sie sofort. Sobald der Server wieder erreichbar ist, ist in der Regel keine manuelle Aktion nötig. Einzelheiten dazu unter [Datenpersistenz: localStorage und Session](#datenpersistenz-localstorage-und-session).
 
-Sollte ein Endgerät nach dem Server-Ausfall neu geladen oder der Browser geschlossen worden sein, gehen die noch nicht übertragenen lokalen Actions verloren — **außer** es wurde vorher ein Backup erstellt (siehe unten).
+Sollte ein Endgerät nach dem Server-Ausfall neu geladen oder der Browser geschlossen worden sein und der `localStorage` nicht ausreichen (anderer Browser, anderes Gerät, TTL abgelaufen), gehen die noch nicht übertragenen lokalen Actions verloren — **außer** es wurde vorher ein Backup erstellt (siehe unten).
 
 ### Actions von einem Endgerät sichern und wiederherstellen
 
@@ -265,14 +353,42 @@ Meldet ein Schwimmer, dass eine Bahn fälschlicherweise nicht oder zu oft gezäh
 | Anzahl | Zu addierende Bahnen — positiv zum Hinzufügen, negativ zum Abziehen |
 | Bahnnr. | Bahn, der die Korrektur zugeordnet wird |
 | Kommentar | Freitext zur Nachvollziehbarkeit (Vorbesetzung: `correction`) |
+| Zeitstempel | Nur sichtbar wenn „Zeitstempel manuell" angehakt — ISO-UTC-Zeitstempel der Aktion. Standardmäßig wird der aktuelle Zeitpunkt verwendet. |
 
-1. Klick auf **ADD senden** überträgt den Befehl sofort an den Server.
+1. Klick auf **ADD senden** überträgt den Befehl sofort an den Server. Das Schwimmernr.-Feld erhält danach automatisch den Fokus, um direkt den nächsten Schwimmer eingeben zu können.
 
 ### Hinweise zur Korrektur
 
 * Der Kommentar wird als vierter Eintrag im Parameter-Array der Action gespeichert und ist damit im **SchwimmerLog** sowie in der Actions-Tabelle nachvollziehbar.
 * Korrekturbuchungen erscheinen wie reguläre ADD-Aktionen in der Auswertung und im CSV-Export.
 * Eine versehentlich zu viel gezählte Bahn wird durch `Anzahl = -1` korrigiert, eine fehlende Bahn durch `Anzahl = +1`.
+
+### Bahnanzahl zurücksetzen und Rücknahme
+
+Auf der Erfassungsseite (`/v3`) gibt es im Kontextmenü (langer Druck / Rechtsklick auf eine Schwimmerkarte) den Eintrag **Bahnanzahl zurücksetzen**. Dieser ist nur sichtbar, wenn der Schwimmer mindestens eine Bahn hat. Nach dem Antippen läuft ein 5-Sekunden-Timer — die Kachel färbt sich rot. Innerhalb dieser Zeit kann die Aktion durch erneutes Antippen der Kachel abgebrochen werden. Nach Ablauf wird ein `ADD`-Befehl mit der negativen aktuellen Bahnanzahl und dem Kommentar `Bahnanzahl reset` an den Server geschickt.
+
+**Rücknahme eines versehentlichen Resets:**
+
+1. Admin-Bereich → **Aktionen** öffnen.
+2. Im Suchfeld `Bahnanzahl reset` eingeben — oder **Alle laden** klicken, um seitenübergreifend zu suchen.
+3. Den betreffenden Eintrag identifizieren und auf **Korrektureintrag** klicken.
+4. Das Formular unter **Checks → Korrektur-ADD** öffnet sich vorausgefüllt: Schwimmernr., positive Umkehrmenge, Kommentar `Rücknahme Bahnreset` und der originale Zeitstempel (Checkbox „Zeitstempel manuell" ist bereits gesetzt).
+5. Klick auf **ADD senden** stellt die ursprüngliche Bahnanzahl wieder her.
+
+## Inaktive Clients löschen
+
+Jedes Gerät, das sich am Server anmeldet, wird als *Client* in der Datenbank erfasst. Nach längerer Nutzung oder bei Testläufen können sich viele veraltete Einträge ansammeln.
+
+Im Admin-Bereich unter **Clients** kann die Tabelle nach beliebigen Spalten sortiert werden (Klick auf den Spaltenkopf, nochmaliger Klick wechselt die Richtung). Standard ist `Zeitpunkt_letzte_aktion` absteigend, sodass die zuletzt aktiven Geräte oben erscheinen.
+
+**Vorgehen zum Aufräumen:**
+
+1. Auf **Inaktive Clients löschen …** klicken — alle Zeitstempel in der Spalte `Zeitpunkt_letzte_aktion` werden klickbar (blau unterstrichen).
+2. Den **zuletzt aktiven Client klicken, der noch behalten werden soll** — alle Clients, die *davor* zuletzt aktiv waren, werden gelöscht. Der angeklickte Client und alle neueren bleiben erhalten.
+3. Ein Bestätigungs-Dialog zeigt die Grenze und den verbleibenden Client, bevor die Löschung ausgeführt wird.
+4. Mit **Abbrechen** lässt sich der Modus jederzeit verlassen, ohne etwas zu löschen.
+
+> Die zugehörigen Aktions-Einträge bleiben erhalten; die Verknüpfung (`client_id`) wird auf `NULL` gesetzt.
 
 ## Logging
 
@@ -305,33 +421,13 @@ Im view kann man:
 * mit ``Shift+S`` die Schwimmerliste manuell neu vom Server laden (nützlich wenn `swimmer_list_update_interval_s` auf `0` gesetzt ist oder ein neuer Schwimmer sofort erscheinen soll)
 * mit ``Shift+B`` ein Backup der Actions machen, welches man im Admin-Fenster wieder importieren könnte
 
-Auf der **Erfassungsseite** (`/v2`) gibt es außerdem den URL-Parameter `size`, der die Breite der Schwimmerkarten steuert (Standardwert: `5`, entspricht ca. 200 px pro Karte). Ein kleinerer Wert ist auf Smartphones hilfreich, damit zwei Karten nebeneinander in eine Zeile passen:
+Auf den **Erfassungsseiten** (`/v3` und `/v2`) gibt es den URL-Parameter `size`, der die Breite der Schwimmerkarten steuert (Standardwert: `5`, entspricht ca. 200 px pro Karte). Ein kleinerer Wert ist auf Smartphones hilfreich, damit zwei Karten nebeneinander in eine Zeile passen:
 
+```text
+http://<server>:8080/v3?size=3
 ```
-http://<server>:8080/v2?size=3
-```
 
-Wenn man die URL mit ``?dbgfkt=true`` lädt, kann durch anklicken der Überschrift *24h-Schwimmen* eine automatisches Klicken der vorhandenen DIVs simuliert werden.
-
-## grobe Planung
-
-Ein Mini-Python-Webserver liefert eine HTML-Seite mit Javascript aus und registriert per send requests Bahnen der Schwimmer die auf einem Endgerät per klick erfasst werden. Ebenso liefert der Webserver Daten an die Webseite.
-
-Die Gestaltung der Ansicht auf dem Endgerät ist in etwa wie folgt:
-
-<img alt="ScreenshotOberfläche" src="./images/ScreenshotOberfl.png" width="400px"></img>
-
-Dabei wird im oberen Bereich die Bahnnummer, für die das Gerät genutzt wird, angezeigt bzw. geändert. Der (+)-Button links ermöglicht es einen Schwimmer (der über seine Startnummer erfasst wird) hinzuzufügen.
-In einzelnen Feldern werden die aktiv auf der Bahn schwimmenden Schwimmer angezeigt. Grün zeigt an, dass dieser Schwimmer nicht auf der eingestellten Bahn schwimmt.
-Die Anzeige erfolgt möglichst so, dass die vermutlich als nächstes eintreffenden aktiven Schwimmer ganz oben zu Beginn in der Liste geführt werden. Das heißt, dass derjenige Schwimmer für den als letztes eine erfolgreich geschwommene Bahn registriert wurde ans Ende der Liste verschoben wird.
-Nicht aktive Schwimmer werden nicht angezeigt und können über das Plus-Symbol wieder in die Liste eingefügt werden.
-
-Durch einen Klick/Touch auf die Nummer wird eine geleistete Bahn registriert. Die Anzahl der Bahnen wird um eins erhöht und nach 3 Sekunden wird dieser Schwimmer an das Ende der Liste sortiert.
-Innerhalb der drei Sekunden kann die Bahn noch zurückgenommen werden - während der Schwimmer ausgefadet wird. Der Schwimmer bleibt dann an der Stelle der Liste.
-
-Durch einen Rechtsklick oder langen Touch auf den Schwimmer öffnet sich ein Kontextmenü in dem der Schwimmer z.B. geändert werden kann, bzw. von aktiv zu inaktiv gewechselt werden kann oder ähnliches.
-
-Auf touch-basierten Endgeräten können die Schwimmer auch geswiped werden (links setzt den Schwimmer auf inaktiv - entfernt ihn von der Bahn, rechts setzt ihn ans Ende der Liste)
+Wenn man die URL mit ``?dbgfkt=true`` lädt, kann durch Anklicken der Überschrift *24h-Schwimmen* ein automatisches Klicken der vorhandenen DIVs simuliert werden.
 
 ## Datenmodell
 
@@ -412,14 +508,15 @@ Hier ist eine Übersicht über die Verzeichnisstruktur des Projektes:
 ├── data/                   Verzeichnis für LOG-Dateien
 ├── flask_templates/        Vorlagen für dynamisch generierte Webseiten
 │   ├── admin.html          Administrationsseite
-│   ├── index.html          Erfassungsseite v1
-│   ├── index_v2.html       Erfassungsseite v2
+│   ├── index_v2.html       Erfassungsseite v2 (Legacy)
+│   ├── index_v3.html       Erfassungsseite v3 (aktueller Standard)
 │   ├── login.html          Anmeldeseite
-│   ├── main.js             Javascript Erfassungsseite v1
 │   ├── main_v2.js          Javascript Erfassungsseite v2
+│   ├── main_v3.js          Javascript Erfassungsseite v3
 │   ├── qr.html             QR-Code-Anzeige
 │   ├── view.js             Javascript Ergebnisseite v1
 │   └── view2.js            Javascript Ergebnisseite v2
+├── php/                    PHP/MySQL-Backend (Alternative, siehe php/README.md)
 ├── static/                 Dateien, die statisch ausgeliefert werden sollen
 │   ├── admin.js            Javascript für die Administrationsseite
 │   ├── csvImport.js        CSV- und JSON-Import-Hilfsfunktionen

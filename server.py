@@ -2,7 +2,7 @@ import os, sys
 import re #Regular Expressions
 import json
 import db
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 from flask import g, Flask, Response, request, jsonify, send_from_directory, redirect, url_for, session, render_template_string, render_template
 from logging_config import configure_logging
@@ -23,6 +23,20 @@ else:   # Ausgeführt als .py
     base_path = os.path.dirname(os.path.abspath(__file__))
 
 config_path = os.path.join(base_path, 'config.json')
+
+CONFIG_EDITABLE_KEYS = {
+    'default_admin_pass', 'laenge_schwimmerNr_digits', 'laenge_bahn_m',
+    'fade_time_s', 'mobile_cards_col', 'view2_page_interval_s', 'startzeit',
+    'swimmer_list_update_interval_s', 'max_bahnen', 'v3_timer_dauer_ms', 'v3_senden_btn',
+    'v3_sende_intervall_ms', 'session_lifetime_h',
+    'db_host', 'db_name', 'db_user', 'db_pass',
+}
+CONFIG_NUMBER_KEYS = {
+    'laenge_schwimmerNr_digits', 'laenge_bahn_m', 'fade_time_s',
+    'mobile_cards_col', 'view2_page_interval_s', 'swimmer_list_update_interval_s',
+    'max_bahnen', 'v3_timer_dauer_ms', 'v3_senden_btn', 'v3_sende_intervall_ms', 'session_lifetime_h',
+}
+
 try:
     with open(config_path, encoding="utf-8") as f:
         config =json.load(f)
@@ -45,6 +59,7 @@ if not app.secret_key:
     sys.exit(1)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 app.config['DEBUG'] = True
+app.permanent_session_lifetime = timedelta(hours=int(config.get('session_lifetime_h', 24)))
 
 def get_db():
     if 'db' not in g:
@@ -95,6 +110,7 @@ def login():
         
         if benutzer and check_password_hash(benutzer['passwort'], passwort):  # Passwort prüfen (angenommen, es ist gehasht)
             # Erfolgreich eingeloggt, Benutzer zur Hauptseite weiterleiten
+            session.permanent = True
             session['user'] = benutzername  # Benutzername in der Session speichern
             session['realname'] = benutzer['name']
             session['clientID'] = db.erstelle_client(request.remote_addr,benutzer['id']) #Speichere die ClientID in der Session
@@ -202,6 +218,20 @@ def admin():
             if not db.update_schwimmer(int(nummer), **felder):
                 return "DB - Fehler", 400
             return "Erfolg", 200
+        elif action == 'create_swimmer':
+            nummer = data.get('nummer')
+            if not nummer:
+                return "Keine Schwimmernummer angegeben", 400
+            nummer = int(nummer)
+            if db.lies_schwimmer(nummer):
+                return f"Schwimmer {nummer} existiert bereits", 409
+            vorname  = data.get('vorname', '').strip()
+            nachname = data.get('nachname', '').strip()
+            gruppe   = data.get('gruppe', '').strip()
+            istKind  = 1 if data.get('istKind') in (True, 1, '1', 'true', 'True') else 0
+            logging.info(f"Schwimmer {nummer} wird angelegt")
+            db.erstelle_schwimmer(nummer, None, vorname, nachname, istKind, gruppe, 0, 0, 0, 1)
+            return "Erfolg", 200
         elif action == 'edit_user':
             user_id = data.get('id')
             if not user_id:
@@ -222,8 +252,17 @@ def admin():
             return jsonify(db.liste_tabelle('benutzer'))
         elif action == 'get_table_clients':
             logging.info("Tabelle clients wird abgerufen")
-            #print(db.liste_tabelle('clients'))
             return jsonify(db.liste_tabelle('clients'))
+        elif action == 'delete_clients_before':
+            zeitpunkt = data.get('zeitpunkt')
+            if not zeitpunkt:
+                return "Kein Zeitpunkt angegeben", 400
+            ergebnis = db.delete_clients_before(zeitpunkt, session.get('clientID', 0))
+            if ergebnis is None:
+                logging.error(f"Clients vor {zeitpunkt} konnten nicht gelöscht werden")
+                return jsonify({'error': 'DB-Fehler beim Löschen'}), 500
+            logging.info(f"{ergebnis['deleted']} Clients vor {zeitpunkt} gelöscht, {ergebnis['kept']} wegen Verweisen behalten")
+            return jsonify(ergebnis), 200
         elif action == 'get_table_swimmer':
             logging.info("Tabelle swimmer wird abgerufen")
             #print(db.liste_tabelle('schwimmer'))
@@ -320,6 +359,23 @@ def admin():
                     neu += 1
             logging.info(f"Benutzer-Import: {neu} neu, {aktualisiert} aktualisiert")
             return jsonify({"status": "ok", "importiert": neu + aktualisiert, "neu": neu, "aktualisiert": aktualisiert}), 200
+        elif action == 'get_config':
+            return jsonify({k: config[k] for k in CONFIG_EDITABLE_KEYS if k in config}), 200
+        elif action == 'save_config':
+            updates = {k: v for k, v in data.items() if k in CONFIG_EDITABLE_KEYS}
+            if not updates:
+                return "Keine bekannten Schlüssel übergeben", 400
+            for k in CONFIG_NUMBER_KEYS:
+                if k in updates:
+                    try:
+                        updates[k] = int(float(updates[k]))
+                    except (ValueError, TypeError):
+                        return f"Ungültiger Zahlenwert für {k}", 400
+            config.update(updates)
+            with open(config_path, 'w', encoding='utf-8') as f:
+                json.dump(config, f, ensure_ascii=False, indent=4)
+            logging.info(f"Konfiguration gespeichert: {list(updates.keys())}")
+            return "Konfiguration gespeichert", 200
         elif action:
             return f"Unknown Action {action}", 400
 
@@ -339,19 +395,7 @@ def admin():
 
 @app.route("/")
 def index():
-    return redirect(url_for('index_v2'))
-
-@app.route("/v1")
-def index_v1():
-    params = {
-        'user_role': session.get('user_role',""),
-        'userrealname': session.get('realname',"Unbekannt"),
-        'username': session.get('user',"unknown"),
-        'clientID': session.get('clientID',"--"),
-        'debugfunktion': request.args.get('dbgfkt') == 'true',
-        'card_font_size': request.args.get('size', '5')
-    }
-    return render_template("index.html", **params)
+    return redirect(url_for('index_v3'))
 
 @app.route("/v2")
 def index_v2():
@@ -366,12 +410,19 @@ def index_v2():
     }
     return render_template("index_v2.html", **params)
 
-@app.route("/main.js")
-def send_mainjs():
+@app.route("/v3")
+def index_v3():
     params = {
-        'schwimmerNrLen': config["laenge_schwimmerNr_digits"]
+        'user_role': session.get('user_role',""),
+        'userrealname': session.get('realname',"Unbekannt"),
+        'username': session.get('user',"unknown"),
+        'clientID': session.get('clientID',"--"),
+        'debugfunktion': request.args.get('dbgfkt') == 'true',
+        'card_font_size': request.args.get('size', '5'),
+        'mobile_cards_col': config.get('mobile_cards_col', 2),
+        'max_bahnen': config.get('max_bahnen', 4)
     }
-    return render_template("main.js", **params), 200, {'Content-Type': 'application/javascript'}
+    return render_template("index_v3.html", **params)
 
 @app.route("/main_v2.js")
 def send_mainjs_v2():
@@ -379,7 +430,19 @@ def send_mainjs_v2():
         'schwimmerNrLen': config["laenge_schwimmerNr_digits"],
         'fadeTime': config.get("fade_time_s", 0)
     }
-    return render_template("main_v2.js", **params), 200, {'Content-Type': 'application/javascript'}
+    return render_template("main_v2.js", **params), 200, {'Content-Type': 'application/javascript', 'Cache-Control': 'no-store'}
+
+@app.route("/main_v3.js")
+def send_mainjs_v3():
+    params = {
+        'schwimmerNrLen': config["laenge_schwimmerNr_digits"],
+        'maxBahnen': config.get('max_bahnen', 4),
+        'fadeTime': config.get('fade_time_s', 0),
+        'timerDauerMs': config.get('v3_timer_dauer_ms', 5000),
+        'v3SendenBtn': config.get('v3_senden_btn', 0),
+        'v3SendeIntervallMs': config.get('v3_sende_intervall_ms', 30000),
+    }
+    return render_template("main_v3.js", **params), 200, {'Content-Type': 'application/javascript', 'Cache-Control': 'no-store'}
 
 @app.route("/view.js")
 def send_viewjs():
@@ -388,7 +451,7 @@ def send_viewjs():
         'startzeit': config.get('startzeit', '2000-01-01T00:00:00Z'),
         'swimmer_list_interval': config.get('swimmer_list_update_interval_s', 60)
     }
-    return render_template("view.js", **params), 200, {'Content-Type': 'application/javascript'}
+    return render_template("view.js", **params), 200, {'Content-Type': 'application/javascript', 'Cache-Control': 'no-store'}
 
 @app.route("/<path:filename>")
 def static_files(filename):
@@ -410,7 +473,7 @@ def send_view2js():
         'startzeit': config.get('startzeit', '2000-01-01T00:00:00Z'),
         'swimmer_list_interval': config.get('swimmer_list_update_interval_s', 60)
     }
-    return render_template("view2.js", **params), 200, {'Content-Type': 'application/javascript'}
+    return render_template("view2.js", **params), 200, {'Content-Type': 'application/javascript', 'Cache-Control': 'no-store'}
 
 @app.route("/api/ips")
 def api_ips():
@@ -434,6 +497,14 @@ def action():
         db.use(get_db())
         clientid = session.get("clientID",-1)
         user = session.get("user","unknown")
+        if clientid > 0:
+            if db.client_existiert(clientid):
+                db.update_client_aktion(clientid)
+            else:
+                # Client wurde in der Admin-Ansicht gelöscht – neu anlegen, damit Actions einen gültigen Verweis haben
+                clientid = db.erstelle_client(request.remote_addr)
+                session['clientID'] = clientid
+                logging.info(f"Client fehlte in der DB – neue Client-ID {clientid} vergeben")
         actions = request.get_json()
         print("Empfangene Actions:", actions)
 
@@ -511,10 +582,15 @@ def action():
                     value = int(parameter[1])
                     logging.info(f"ACT ausgeführt: Schwimmer {nummer} erhält Activitätswert {value}")
                     db.erstelle_action(user, client_id=clientid, zeitstempel=str(timestamp), kommando=str(kommando), parameter=json.dumps(parameter))
-                    if (db.update_schwimmer(nummer,aktiv = value)):
+                    if (db.update_schwimmer(nummer, aktiv=value)):
                         results.append({"kommando": kommando, "status": "erfolgreich", "nummer": nummer, "value": value})
                     else:
-                        results.append({"kommando": kommando, "status": "FEHLER", "nummer": nummer, "value": value})
+                        existing = db.lies_schwimmer(nummer)
+                        if existing and existing.get('aktiv') == value:
+                            logging.info(f"ACT: Schwimmer {nummer} hat aktiv={value} bereits – idempotent OK")
+                            results.append({"kommando": kommando, "status": "erfolgreich", "nummer": nummer, "value": value})
+                        else:
+                            results.append({"kommando": kommando, "status": "FEHLER", "nummer": nummer, "value": value})
                 except (ValueError, IndexError) as e:
                     logging.info(f"Fehler bei ACT-Parametern: {e}")
                     results.append({"kommando": kommando, "status": f"ungültige Parameter: {str(e)}"})
@@ -538,5 +614,9 @@ def run_server(reloader = False):
     #app.run(ssl_context=('cert.pem', 'key.pem'), debug=True)
 
 if __name__ == "__main__":
+    print("\033[91m" + "=" * 60)
+    print("  ACHTUNG: Entwicklungsmodus!")
+    print("  Fuer den Produktivbetrieb bitte wsgiserverwin.py starten.")
+    print("=" * 60 + "\033[0m")
     run_server(True) #Reloader aktivieren - lädt Flask bei Dateiänderungen neu - super für Testmodus
     

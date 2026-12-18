@@ -75,6 +75,10 @@ function initNav() {
     button.innerText = "SchwimmerLog";
     button.addEventListener('click', () => showSchwimmerLog());
     navbar.appendChild(button);
+    button = document.createElement('button');
+    button.innerText = "Konfiguration";
+    button.addEventListener('click', () => showConfigSection());
+    navbar.appendChild(button);
 }
 
 function initAdminMenu() {
@@ -269,8 +273,130 @@ function delUser(nummer) {
 
 
 // ***************** Render Client Table ***************************
+let clientData     = [];
+let clientSortCol  = 'zeitpunkt_letzte_aktion';
+let clientSortDir  = 'desc';
+let clientDeleteMode = false;
+
 function showClientTable() {
-    fetchAndFillTable('client', 'clientTable', 'get_table_clients', 'Clients');
+    showSection('client');
+    fetch('/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ action: 'get_table_clients' })
+    })
+    .then(r => r.json())
+    .then(data => {
+        clientData = data;
+        clientDeleteMode = false;
+        renderClientTable();
+    });
+}
+
+function renderClientTable() {
+    const section = document.getElementById('client');
+    const titleEl = section.querySelector('h2');
+
+    if (titleEl) {
+        titleEl.style.cssText = 'display:flex; align-items:center; gap:10px; flex-wrap:wrap;';
+        titleEl.innerHTML = '';
+        const titleText = document.createElement('span');
+        titleText.textContent = `Clients (${clientData.length})`;
+        titleEl.appendChild(titleText);
+
+        const deleteBtn = document.createElement('button');
+        if (clientDeleteMode) {
+            deleteBtn.textContent = 'Abbrechen';
+            deleteBtn.style.cssText = 'font-size:0.75em;padding:2px 8px;cursor:pointer;border-radius:3px;';
+            deleteBtn.onclick = () => { clientDeleteMode = false; renderClientTable(); };
+            titleEl.appendChild(deleteBtn);
+            const info = document.createElement('span');
+            info.style.cssText = 'font-size:0.75em;color:#555;font-weight:normal;';
+            info.textContent = 'Klicke auf den Zeitstempel des zuletzt aktiven Clients, der noch behalten werden soll — alle älteren werden gelöscht.';
+            titleEl.appendChild(info);
+        } else {
+            deleteBtn.textContent = 'Inaktive Clients löschen …';
+            deleteBtn.style.cssText = 'font-size:0.75em;background:#8b2020;color:white;border:none;padding:2px 8px;cursor:pointer;border-radius:3px;';
+            deleteBtn.onclick = () => { clientDeleteMode = true; renderClientTable(); };
+            titleEl.appendChild(deleteBtn);
+        }
+    }
+
+    const table = document.getElementById('clientTable');
+    table.innerHTML = '';
+
+    if (clientData.length === 0) {
+        table.innerHTML = '<tr><th>Keine Einträge</th></tr>';
+        return;
+    }
+
+    // Sortieren
+    const sorted = [...clientData].sort((a, b) => {
+        const va = a[clientSortCol] ?? '';
+        const vb = b[clientSortCol] ?? '';
+        const cmp = String(va).localeCompare(String(vb), undefined, { numeric: true });
+        return clientSortDir === 'asc' ? cmp : -cmp;
+    });
+
+    // Header
+    const headerRow = document.createElement('tr');
+    Object.keys(clientData[0]).forEach(key => {
+        const th = document.createElement('th');
+        th.style.cssText = 'cursor:pointer;user-select:none;';
+        const label = key.charAt(0).toUpperCase() + key.slice(1);
+        th.textContent = key === clientSortCol
+            ? label + (clientSortDir === 'asc' ? ' ↑' : ' ↓')
+            : label;
+        th.addEventListener('click', () => {
+            if (clientSortCol === key) {
+                clientSortDir = clientSortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+                clientSortCol = key;
+                clientSortDir = 'asc';
+            }
+            renderClientTable();
+        });
+        headerRow.appendChild(th);
+    });
+    table.appendChild(headerRow);
+
+    // Zeilen
+    sorted.forEach(entry => {
+        const row = document.createElement('tr');
+        Object.entries(entry).forEach(([key, value]) => {
+            const td = document.createElement('td');
+            if (!key.includes('zeitpunkt')) td.classList.add('truncated');
+            td.textContent = value ?? '';
+            if (clientDeleteMode && key === 'zeitpunkt_letzte_aktion') {
+                td.style.cssText = 'cursor:pointer;color:#1565c0;text-decoration:underline;white-space:nowrap;';
+                td.title = 'Klicken: diesen Client behalten, alle älteren löschen';
+                td.addEventListener('click', () => {
+                    const ts = value;
+                    const readable = ts ? new Date(ts).toLocaleString('de-DE') : ts;
+                    if (confirm(`Alle Clients löschen, die vor dem ${readable} zuletzt aktiv waren?\n\nClient ${entry.id} (${entry.ip}) und neuere Clients bleiben erhalten.\nClients, auf die noch Aktionen oder Schwimmer verweisen, bleiben ebenfalls erhalten.`)) {
+                        fetch('/admin', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'delete_clients_before', zeitpunkt: ts })
+                        })
+                        .then(r => r.json())
+                        .then(result => {
+                            if (result.error) {
+                                showStatusMessage(`Fehler: ${result.error}`, false);
+                                return;
+                            }
+                            showStatusMessage(`${result.deleted} Client(s) gelöscht, ${result.kept} wegen Verweisen behalten`);
+                            clientDeleteMode = false;
+                            showClientTable();
+                        })
+                        .catch(err => showStatusMessage(`Fehler: ${err}`, false));
+                    }
+                });
+            }
+            row.appendChild(td);
+        });
+        table.appendChild(row);
+    });
 }
 
 // ************ Render Swimmer Table *****************
@@ -295,9 +421,14 @@ function showSwimmerTable() {
             // Button um CSV herunterzuladen
             const csvbutton = document.createElement('Button');
             csvbutton.textContent = "CSV";
-            csvbutton.style.margin = "0px 20px";
+            csvbutton.style.margin = "0px 10px";
             csvbutton.addEventListener("click", () => downloadCSV(swimmerData, ["nummer", "vorname", "nachname", "istKind", "gruppe", "bahnanzahl"]));
             section.appendChild(csvbutton);
+            const addbutton = document.createElement('button');
+            addbutton.textContent = "+ Anlegen";
+            addbutton.style.margin = "0px 10px";
+            addbutton.addEventListener("click", () => addSwimmer());
+            section.appendChild(addbutton);
             // Filter
             const filterWrap = document.createElement('div');
             filterWrap.style.margin = '8px 0';
@@ -556,6 +687,69 @@ function editSwimmer(nummer) {
     dlg.showModal();
 }
 
+function addSwimmer() {
+    let dlg = document.getElementById('editSwimmerDialog');
+    if (!dlg) {
+        dlg = document.createElement('dialog');
+        dlg.id = 'editSwimmerDialog';
+        dlg.style.cssText = 'padding:1.5rem; min-width:280px; border-radius:6px;';
+        document.body.appendChild(dlg);
+    }
+
+    dlg.innerHTML = `
+        <h3 style="margin-top:0">Neuen Schwimmer anlegen</h3>
+        <label style="display:block;margin-bottom:6px">Nummer<br>
+            <input id="esNummer" type="number" min="1" style="width:100%;box-sizing:border-box">
+        </label>
+        <label style="display:block;margin-bottom:6px">Vorname<br>
+            <input id="esVorname" type="text" style="width:100%;box-sizing:border-box">
+        </label>
+        <label style="display:block;margin-bottom:6px">Nachname<br>
+            <input id="esNachname" type="text" style="width:100%;box-sizing:border-box">
+        </label>
+        <label style="display:block;margin-bottom:6px">Gruppe<br>
+            <input id="esGruppe" type="text" style="width:100%;box-sizing:border-box">
+        </label>
+        <label style="display:block;margin-bottom:12px">
+            <input id="esIstKind" type="checkbox"> Kind
+        </label>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button id="esSave">Anlegen</button>
+            <button id="esCancel">Abbrechen</button>
+        </div>
+    `;
+
+    dlg.querySelector('#esCancel').onclick = () => dlg.close();
+    dlg.querySelector('#esSave').onclick = () => {
+        const nummer = parseInt(dlg.querySelector('#esNummer').value);
+        if (!nummer || nummer < 1) { showStatusMessage('Bitte eine gültige Nummer eingeben', false); return; }
+        const payload = {
+            action:   'create_swimmer',
+            nummer,
+            vorname:  dlg.querySelector('#esVorname').value.trim(),
+            nachname: dlg.querySelector('#esNachname').value.trim(),
+            gruppe:   dlg.querySelector('#esGruppe').value.trim(),
+            istKind:  dlg.querySelector('#esIstKind').checked ? 1 : 0,
+        };
+        fetch('/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+        }).then(r => r.text().then(text => {
+            if (r.ok) {
+                showStatusMessage(`Schwimmer ${nummer} angelegt`, true);
+                dlg.close();
+                showSwimmerTable();
+            } else {
+                showStatusMessage(`Fehler: ${text}`, false);
+            }
+        }));
+    };
+
+    dlg.showModal();
+    dlg.querySelector('#esNummer').focus();
+}
+
 function deleteSwimmer(nummer) {
     if (confirm(`Schwimmer ${nummer} wirklich löschen?`)) {
         fetch('/admin', {
@@ -586,6 +780,7 @@ function deleteSwimmer(nummer) {
 // --- Paginierter State für die Actions-Tabelle ---
 let actionsPage  = 1;
 let actionsLimit = 50; // Einträge pro Seite
+let actionsTotal = 0;  // wird nach erstem Laden gesetzt
 
 function showActionsTable() {
     actionsPage = 1; // beim Öffnen immer auf Seite 1 (= neueste Einträge)
@@ -625,6 +820,8 @@ function renderActionsTable({ data, total, page, limit }) {
     const section = document.getElementById('actions');
     section.innerHTML = '';
 
+    actionsTotal = total;
+
     // Überschrift mit Gesamtanzahl
     const heading = document.createElement('h2');
     const totalPages = Math.ceil(total / limit);
@@ -635,25 +832,35 @@ function renderActionsTable({ data, total, page, limit }) {
     const controls = document.createElement('div');
     controls.style.margin = '8px 0';
 
-    const selectLabel = document.createElement('span');
-    selectLabel.textContent = 'Einträge pro Seite: ';
-    controls.appendChild(selectLabel);
+    const alleGeladen = limit >= total;
 
-    const select = document.createElement('select');
-    select.style.marginRight = '16px';
-    [25, 50, 100, 250].forEach(n => {
-        const opt = document.createElement('option');
-        opt.value = n;
-        opt.textContent = n;
-        if (n === actionsLimit) opt.selected = true;
-        select.appendChild(opt);
-    });
-    select.onchange = e => {
-        actionsLimit = parseInt(e.target.value);
-        actionsPage  = 1;
-        fetchActionsPage();
-    };
-    controls.appendChild(select);
+    if (alleGeladen) {
+        const btnPaginierung = document.createElement('button');
+        btnPaginierung.textContent = '← Seitenansicht';
+        btnPaginierung.style.cssText = 'margin-right:16px;';
+        btnPaginierung.onclick = () => { actionsLimit = 50; actionsPage = 1; fetchActionsPage(); };
+        controls.appendChild(btnPaginierung);
+    } else {
+        const selectLabel = document.createElement('span');
+        selectLabel.textContent = 'Einträge pro Seite: ';
+        controls.appendChild(selectLabel);
+
+        const select = document.createElement('select');
+        select.style.marginRight = '16px';
+        [25, 50, 100, 250].forEach(n => {
+            const opt = document.createElement('option');
+            opt.value = n;
+            opt.textContent = n;
+            if (n === actionsLimit) opt.selected = true;
+            select.appendChild(opt);
+        });
+        select.onchange = e => {
+            actionsLimit = parseInt(e.target.value);
+            actionsPage  = 1;
+            fetchActionsPage();
+        };
+        controls.appendChild(select);
+    }
 
     const btnPrev = document.createElement('button');
     btnPrev.textContent = '← Neuer';
@@ -705,7 +912,32 @@ function renderActionsTable({ data, total, page, limit }) {
     };
     controls.appendChild(btnJump);
 
+    const btnAll = document.createElement('button');
+    btnAll.textContent = 'Alle laden';
+    btnAll.style.cssText = 'margin-left:24px;background:#8b2020;color:white;border:none;padding:3px 10px;cursor:pointer;border-radius:3px;';
+    btnAll.onclick = () => {
+        if (confirm(`Alle ${actionsTotal} Einträge laden?\n\nDas kann je nach Datenmenge einige Sekunden dauern und den Browser kurzzeitig verlangsamen. Der Filter arbeitet dann über alle Einträge.`)) {
+            actionsLimit = actionsTotal;
+            actionsPage  = 1;
+            fetchActionsPage();
+        }
+    };
+    controls.appendChild(btnAll);
+
     section.appendChild(controls);
+
+    // Suchfilter
+    const filterWrap = document.createElement('div');
+    filterWrap.style.margin = '6px 0';
+    const filterLabel = document.createElement('label');
+    filterLabel.textContent = 'Suche: ';
+    const filterInput = document.createElement('input');
+    filterInput.type = 'text';
+    filterInput.placeholder = 'z.B. Bahnanzahl reset';
+    filterInput.style.cssText = 'padding:4px;width:220px;margin-left:4px;';
+    filterLabel.appendChild(filterInput);
+    filterWrap.appendChild(filterLabel);
+    section.appendChild(filterWrap);
 
     // Tabelle
     const table = document.createElement('table');
@@ -713,12 +945,17 @@ function renderActionsTable({ data, total, page, limit }) {
     if (data.length === 0) {
         table.innerHTML = '<tr><th>Keine Einträge</th></tr>';
     } else {
+        const hasReset = data.some(e => e.parameter && e.parameter.includes('Bahnanzahl reset'));
         const headerRow = document.createElement('tr');
         Object.keys(data[0]).forEach(key => {
             const th = document.createElement('th');
             th.textContent = key.charAt(0).toUpperCase() + key.slice(1);
             headerRow.appendChild(th);
         });
+        if (hasReset) {
+            const th = document.createElement('th');
+            headerRow.appendChild(th);
+        }
         table.appendChild(headerRow);
         data.forEach(entry => {
             const row = document.createElement('tr');
@@ -728,16 +965,56 @@ function renderActionsTable({ data, total, page, limit }) {
                 td.textContent = key === 'zeitstempel' ? formatZeitstempel(value) : (value ?? '');
                 row.appendChild(td);
             });
+            if (hasReset) {
+                const tdAktion = document.createElement('td');
+                if (entry.parameter && entry.parameter.includes('Bahnanzahl reset')) {
+                    const btn = document.createElement('button');
+                    btn.textContent = 'Korrektureintrag';
+                    btn.style.cssText = 'font-size:0.8em;padding:2px 6px;cursor:pointer;white-space:nowrap;';
+                    btn.addEventListener('click', () => {
+                        try {
+                            const params = JSON.parse(entry.parameter);
+                            showChecksSection({
+                                nummer:      params[0],
+                                anzahl:      -params[1],
+                                bahnnr:      params[2] ?? 0,
+                                kommentar:   'Rücknahme Bahnreset',
+                                zeitstempel: entry.zeitstempel
+                            });
+                        } catch {
+                            showChecksSection({ kommentar: 'Rücknahme Bahnreset', zeitstempel: entry.zeitstempel });
+                        }
+                    });
+                    tdAktion.appendChild(btn);
+                }
+                row.appendChild(tdAktion);
+            }
             table.appendChild(row);
         });
     }
     section.appendChild(table);
+
+    filterInput.addEventListener('input', () => {
+        const term = filterInput.value.toLowerCase();
+        table.querySelectorAll('tr:not(:first-child)').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(term) ? '' : 'none';
+        });
+    });
 }
 
-function showChecksSection() {
+function showChecksSection(prefill = {}) {
     showSection('checks');
     const checkSection = document.getElementById('checks');
-    checkSection.innerHTML = ''; // erst leeren 
+    checkSection.innerHTML = ''; // erst leeren
+
+    const logLink = document.createElement('a');
+    logLink.href = '/tail.php';
+    logLink.target = '_blank';
+    logLink.rel = 'noopener';
+    logLink.textContent = '📋 Log-Viewer';
+    logLink.style.cssText = 'display:inline-block;margin-bottom:16px;padding:5px 12px;border:1px solid #ccc;border-radius:6px;font-size:0.9rem;text-decoration:none;';
+    checkSection.appendChild(logLink);
+
     let button = document.createElement('button');
     button.innerText = "Anzahlen Prüfen";
     button.addEventListener('click', () => {
@@ -847,20 +1124,37 @@ function showChecksSection() {
         return { wrap, inp };
     }
 
-    const { wrap: wNr,   inp: inpNr   } = labeledInput('Schwimmernr.', 'number', '1', '1');
-    const { wrap: wAnz,  inp: inpAnz  } = labeledInput('Anzahl',       'number', '1');
-    const { wrap: wBahn, inp: inpBahn } = labeledInput('Bahnnr.',       'number', '1', '0');
-    const { wrap: wText, inp: inpText } = labeledInput('Kommentar',     'text',   'correction');
+    const { wrap: wNr,   inp: inpNr   } = labeledInput('Schwimmernr.', 'number', prefill.nummer    ?? '1',          '1');
+    const { wrap: wAnz,  inp: inpAnz  } = labeledInput('Anzahl',       'number', prefill.anzahl    ?? '1');
+    const { wrap: wBahn, inp: inpBahn } = labeledInput('Bahnnr.',       'number', prefill.bahnnr   ?? '1',          '0');
+    const { wrap: wText, inp: inpText } = labeledInput('Kommentar',     'text',   prefill.kommentar ?? 'correction');
+    const { wrap: wTs,   inp: inpTs   } = labeledInput('Zeitstempel',   'text',   prefill.zeitstempel ?? '');
     inpText.style.cssText = 'width:12em;padding:4px;margin-top:2px;';
+    inpTs.style.cssText   = 'width:18em;padding:4px;margin-top:2px;';
+
+    // Checkbox "Zeitstempel manuell setzen"
+    const cbWrap = document.createElement('label');
+    cbWrap.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:0.9rem;align-self:flex-end;';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !!prefill.zeitstempel;
+    wTs.style.display = cb.checked ? '' : 'none';
+    cb.addEventListener('change', () => {
+        wTs.style.display = cb.checked ? '' : 'none';
+        if (cb.checked && !inpTs.value) inpTs.value = new Date().toISOString();
+    });
+    cbWrap.appendChild(cb);
+    cbWrap.appendChild(document.createTextNode('Zeitstempel manuell'));
 
     const sendBtn = document.createElement('button');
     sendBtn.textContent = 'ADD senden';
-    sendBtn.style.cssText = 'padding:6px 14px;cursor:pointer;';
+    sendBtn.style.cssText = 'padding:6px 14px;cursor:pointer;align-self:flex-end;';
     sendBtn.addEventListener('click', async () => {
         const nummer = parseInt(inpNr.value);
         const anzahl = parseInt(inpAnz.value);
         const bahnnr = parseInt(inpBahn.value);
         const kommentar = inpText.value.trim() || 'correction';
+        const timestamp = (cb.checked && inpTs.value.trim()) ? inpTs.value.trim() : new Date().toISOString();
         if (isNaN(nummer) || nummer < 1 || isNaN(anzahl) || isNaN(bahnnr)) {
             showStatusMessage('Ungültige Eingabe', false);
             return;
@@ -872,7 +1166,7 @@ function showChecksSection() {
                 body: JSON.stringify([{
                     kommando: 'ADD',
                     parameter: [nummer, anzahl, bahnnr, kommentar],
-                    timestamp: new Date().toISOString()
+                    timestamp
                 }])
             });
             const result = await response.json();
@@ -881,6 +1175,8 @@ function showChecksSection() {
         } catch (err) {
             showStatusMessage(`Netzwerkfehler: ${err}`, false);
         }
+        inpNr.focus();
+        inpNr.select();
     });
 
     corrForm.appendChild(wNr);
@@ -889,6 +1185,36 @@ function showChecksSection() {
     corrForm.appendChild(wText);
     corrForm.appendChild(sendBtn);
     checkSection.appendChild(corrForm);
+
+    const infoBtn = document.createElement('button');
+    infoBtn.type = 'button';
+    infoBtn.innerHTML = '<i class="fa-solid fa-circle-info"></i>';
+    infoBtn.title = 'Info zu UTC/GMT';
+    infoBtn.style.cssText = 'background:none;border:none;cursor:pointer;font-size:1rem;color:#555;padding:0;';
+
+    const infoText = document.createElement('span');
+    infoText.style.cssText = 'display:none;font-size:0.8rem;color:#444;background:#f5f5f5;border:1px solid #ccc;border-radius:4px;padding:6px 10px;max-width:340px;line-height:1.5;';
+    infoText.innerHTML = `
+        <strong>UTC</strong> (Coordinated Universal Time)<br>
+        Zeitstempel werden intern immer in UTC gespeichert und enden auf <code>Z</code>.<br>
+        <strong>Deutschland:</strong> UTC+1 im Winter (MEZ/CET) &nbsp;|&nbsp; UTC+2 im Sommer (MESZ/CEST)<br>
+        <em>Beispiel:</em> 14:00 Uhr Ortszeit im Sommer → <code>12:00:00Z</code>
+    `;
+    infoBtn.addEventListener('click', () => {
+        infoText.style.display = infoText.style.display === 'none' ? 'inline-block' : 'none';
+    });
+
+    const tsRow = document.createElement('div');
+    tsRow.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;';
+    tsRow.appendChild(cbWrap);
+    tsRow.appendChild(wTs);
+    tsRow.appendChild(infoBtn);
+    tsRow.appendChild(infoText);
+    checkSection.appendChild(tsRow);
+
+    if (prefill.zeitstempel) {
+        corrForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
 
     checkSection.appendChild(document.createElement('hr'));
     heading = document.createElement('h2');
@@ -1005,18 +1331,96 @@ function showQRSection() {
     heading.textContent = 'QR-Code';
     section.appendChild(heading);
 
-    // Checkbox + Zahlenfeld für size-Parameter
-    const rowSize = document.createElement('div');
-    rowSize.style.cssText = 'display: flex; align-items: center; gap: 10px; margin-bottom: 10px;';
+    const rowStyle = 'display: flex; align-items: center; gap: 10px; margin-bottom: 10px;';
 
+    // --- Adresse ---
+    const addrHeading = document.createElement('h3');
+    addrHeading.textContent = 'Adresse';
+    addrHeading.style.cssText = 'margin: 12px 0 6px;';
+    section.appendChild(addrHeading);
+
+    const addrGroup = document.createElement('div');
+    addrGroup.id = 'qrAddrGroup';
+    section.appendChild(addrGroup);
+
+    fetch('/api/ips')
+        .then(r => r.json())
+        .then(ips => {
+            const port = window.location.port ? ':' + window.location.port : '';
+            const proto = window.location.protocol + '//';
+            const fqdn = window.location.hostname;
+            const isFqdn = /[a-zA-Z]/.test(fqdn);
+
+            // Alle Optionen: IPs aus API + ggf. FQDN aus Browser-URL
+            const options = [...ips];
+            if (isFqdn && !options.includes(fqdn)) options.unshift(fqdn);
+
+            options.forEach((host, idx) => {
+                const row = document.createElement('div');
+                row.style.cssText = rowStyle;
+
+                const rb = document.createElement('input');
+                rb.type = 'radio';
+                rb.name = 'qrAddr';
+                rb.id = 'qrAddr_' + idx;
+                rb.value = proto + host + port;
+                // FQDN vorauswählen wenn vorhanden, sonst erste IP
+                if ((isFqdn && host === fqdn) || (!isFqdn && idx === 0)) rb.checked = true;
+
+                const lbl = document.createElement('label');
+                lbl.htmlFor = rb.id;
+                lbl.textContent = proto + host + port;
+                if (isFqdn && host === fqdn) {
+                    const badge = document.createElement('span');
+                    badge.textContent = ' (FQDN)';
+                    badge.style.cssText = 'font-size:0.8em; color:#555;';
+                    lbl.appendChild(badge);
+                }
+
+                row.appendChild(rb);
+                row.appendChild(lbl);
+                addrGroup.appendChild(row);
+            });
+        });
+
+    // --- Version ---
+    const verHeading = document.createElement('h3');
+    verHeading.textContent = 'Version';
+    verHeading.style.cssText = 'margin: 12px 0 6px;';
+    section.appendChild(verHeading);
+
+    [['v3', 'v3 (Standard)'], ['v2', 'v2 (Legacy)']].forEach(([val, lbl], idx) => {
+        const row = document.createElement('div');
+        row.style.cssText = rowStyle;
+        const rb = document.createElement('input');
+        rb.type = 'radio';
+        rb.name = 'qrVersion';
+        rb.id = 'qrVer_' + val;
+        rb.value = val;
+        if (idx === 0) rb.checked = true;
+        const label = document.createElement('label');
+        label.htmlFor = rb.id;
+        label.textContent = lbl;
+        row.appendChild(rb);
+        row.appendChild(label);
+        section.appendChild(row);
+    });
+
+    // --- Optionen ---
+    const optHeading = document.createElement('h3');
+    optHeading.textContent = 'Optionen';
+    optHeading.style.cssText = 'margin: 12px 0 6px;';
+    section.appendChild(optHeading);
+
+    // size-Parameter
+    const rowSize = document.createElement('div');
+    rowSize.style.cssText = rowStyle + ' margin-bottom: 10px;';
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.id = 'qrSizeCheck';
-
     const label = document.createElement('label');
     label.htmlFor = 'qrSizeCheck';
     label.textContent = 'size-Parameter setzen:';
-
     const input = document.createElement('input');
     input.type = 'number';
     input.id = 'qrSizeInput';
@@ -1025,99 +1429,162 @@ function showQRSection() {
     input.max = '20';
     input.style.cssText = 'width: 4em; padding: 4px;';
     input.disabled = true;
-
     checkbox.addEventListener('change', () => { input.disabled = !checkbox.checked; });
-
     rowSize.appendChild(checkbox);
     rowSize.appendChild(label);
     rowSize.appendChild(input);
     section.appendChild(rowSize);
 
-    // Checkbox für dbgfkt-Parameter
+    // Debug-Funktion
     const rowDbg = document.createElement('div');
-    rowDbg.style.cssText = 'display: flex; align-items: center; gap: 10px; margin-bottom: 16px;';
-
+    rowDbg.style.cssText = rowStyle + ' margin-bottom: 16px;';
     const checkboxDbg = document.createElement('input');
     checkboxDbg.type = 'checkbox';
     checkboxDbg.id = 'qrDbgCheck';
-
     const labelDbg = document.createElement('label');
     labelDbg.htmlFor = 'qrDbgCheck';
     labelDbg.textContent = 'Debug-Funktion aktivieren (dbgfkt=true)';
-
     rowDbg.appendChild(checkboxDbg);
     rowDbg.appendChild(labelDbg);
     section.appendChild(rowDbg);
 
+    // --- Button ---
     const btn = document.createElement('button');
     btn.textContent = 'QR-Code öffnen';
     btn.style.cssText = 'font-size: 1rem; padding: 8px 16px; cursor: pointer;';
     btn.addEventListener('click', () => {
+        const base = document.querySelector('input[name="qrAddr"]:checked')?.value
+            || window.location.protocol + '//' + window.location.host;
+        const version = document.querySelector('input[name="qrVersion"]:checked')?.value || 'v3';
         const params = new URLSearchParams();
         if (checkbox.checked && input.value) params.set('size', input.value);
         if (checkboxDbg.checked) params.set('dbgfkt', 'true');
         const query = params.toString();
-        fetch('/api/ips')
-            .then(r => r.json())
-            .then(ips => {
-                const host = (ips && ips.length > 0) ? ips[0] : window.location.hostname;
-                const port = window.location.port ? ':' + window.location.port : '';
-                const base = window.location.protocol + '//' + host + port;
-                const url = base + '/v2' + (query ? '?' + query : '');
-                window.open('/show_qr?ip=' + encodeURIComponent(url), '_blank');
-            });
+        const url = base + '/' + version + (query ? '?' + query : '');
+        window.open('/show_qr?ip=' + encodeURIComponent(url), '_blank');
     });
     section.appendChild(btn);
 }
 
-function fetchAndFillTable(sectionId, tableId, actionName, titleName) {
-    if (sectionId) showSection(sectionId);
+
+// ***************** Konfiguration ***************************
+const CONFIG_SCHEMA = [
+    { key: 'default_admin_pass',            label: 'Admin-Passwort (Standard)',      type: 'text',   group: 'Allgemein', desc: 'Initiales Passwort des admin-Benutzers' },
+    { key: 'laenge_schwimmerNr_digits',     label: 'Schwimmernummer-Stellen',        type: 'number', group: 'Allgemein', desc: 'Anzahl Stellen (z.B. 3 → 001–999)' },
+    { key: 'laenge_bahn_m',                 label: 'Bahnlänge (m)',                  type: 'number', group: 'Allgemein', desc: 'Länge einer Bahn in Metern' },
+    { key: 'startzeit',                     label: 'Startzeit (UTC)',                 type: 'text',   group: 'Allgemein', desc: 'ISO-Timestamp z.B. 2025-06-14T08:00:00Z' },
+    { key: 'session_lifetime_h',            label: 'Session-Dauer (h)',               type: 'number', group: 'Allgemein', desc: 'Stunden bis zur automatischen Abmeldung — Standard: 24' },
+    { key: 'fade_time_s',                   label: 'Inaktivität bis grau (s)',        type: 'number', group: 'v2 / v3',   desc: 'Sekunden ohne Klick bis Karte ausgegraut wird — 0 = deaktiviert' },
+    { key: 'max_bahnen',                    label: 'Maximale Bahnen',                 type: 'number', group: 'v3',        desc: 'Anzahl Bahnbuttons im v3-Interface' },
+    { key: 'v3_timer_dauer_ms',             label: 'Klick-Verzögerung (ms)',          type: 'number',   group: 'v3',        desc: 'Wartezeit nach Kachelklick bis Aktion in Warteschlange landet' },
+    { key: 'v3_sende_intervall_ms',        label: 'Sende-Intervall (ms)',            type: 'number',   group: 'v3',        desc: 'Intervall für automatisches Paket-Senden aller ausstehenden Aktionen — Standard: 30000' },
+    { key: 'v3_senden_btn',                label: 'Senden-Button anzeigen',          type: 'checkbox', group: 'v3',        desc: 'Zeigt einen Senden-Button an, der alle offenen Kachelklicks sofort überträgt' },
+    { key: 'mobile_cards_col',              label: 'Mobil: Spalten pro Zeile',        type: 'number', group: 'v2',        desc: 'Schwimmerkarten nebeneinander auf kleinen Bildschirmen (≤ 600 px)' },
+    { key: 'view2_page_interval_s',         label: 'View2: Seite alle (s)',           type: 'number', group: 'View',      desc: 'Sekunden pro Seite im Kiosk-Modus (Shift-Lock)' },
+    { key: 'swimmer_list_update_interval_s',label: 'View: Aktualisierung (s)',        type: 'number', group: 'View',      desc: 'Intervall für automatischen Schwimmerlisten-Update' },
+    { key: 'db_host',                       label: 'Datenbank-Host',                  type: 'text',   group: 'Datenbank', desc: 'Nur PHP/MySQL-Backend relevant' },
+    { key: 'db_name',                       label: 'Datenbank-Name',                  type: 'text',   group: 'Datenbank', desc: 'Nur PHP/MySQL-Backend relevant' },
+    { key: 'db_user',                       label: 'Datenbank-Benutzer',              type: 'text',   group: 'Datenbank', desc: 'Nur PHP/MySQL-Backend relevant' },
+    { key: 'db_pass',                       label: 'Datenbank-Passwort',              type: 'password', group: 'Datenbank', desc: 'Nur PHP/MySQL-Backend relevant — Auge zum Anzeigen' },
+];
+
+function showConfigSection() {
+    showSection('config');
+    const section = document.getElementById('config');
+    section.innerHTML = '<h2>Konfiguration</h2><p style="color:#555;font-size:0.9em">Änderungen wirken nach dem nächsten Seiten-Reload des v2/v3-Interfaces. Labels mit ? zeigen eine Beschreibung beim Hover.</p>';
+
     fetch('/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ action: actionName })
+        body: new URLSearchParams({ action: 'get_config' })
     })
-        .then(response => response.json())
-        .then(data => {
-            console.log(`${titleName}-Table füllen, data.length`, data.length);
+    .then(r => r.json())
+    .then(current => {
+        const form = document.createElement('form');
+        form.style.cssText = 'max-width:640px;margin-top:10px;';
+        form.onsubmit = e => e.preventDefault();
 
-            if (sectionId) {
-                const sectionTitle = document.querySelector(`#${sectionId} h2`);
-                sectionTitle.textContent = `${titleName} (${data.length})`;
-            }
-            const table = document.getElementById(tableId);
-            table.innerHTML = '';
+        const groups = [...new Set(CONFIG_SCHEMA.map(s => s.group))];
+        groups.forEach(group => {
+            const fs = document.createElement('fieldset');
+            fs.style.cssText = 'margin-bottom:14px;border:1px solid #ccc;border-radius:4px;padding:10px 14px;';
+            const legend = document.createElement('legend');
+            legend.textContent = group;
+            legend.style.cssText = 'font-weight:bold;padding:0 6px;';
+            fs.appendChild(legend);
 
-            if (data.length > 0) {
-                const headerRow = document.createElement('tr');
-                Object.keys(data[0]).forEach(key => {
-                    const th = document.createElement('th');
-                    th.textContent = key.charAt(0).toUpperCase() + key.slice(1);
-                    headerRow.appendChild(th);
-                });
-                table.appendChild(headerRow);
+            CONFIG_SCHEMA.filter(s => s.group === group).forEach(field => {
+                const row = document.createElement('div');
+                row.style.cssText = 'margin-bottom:7px;display:grid;grid-template-columns:220px 1fr;align-items:center;gap:8px;';
 
-                data.forEach(entry => {
-                    const row = document.createElement('tr');
-                    Object.values(entry).forEach(value => {
-                        const td = document.createElement('td');
-                        td.classList.add('truncated');
-                        td.textContent = value;
-                        row.appendChild(td);
+                const lbl = document.createElement('label');
+                lbl.htmlFor = `cfg_${field.key}`;
+                lbl.title = field.desc;
+                lbl.style.cssText = 'font-size:0.9em;cursor:help;';
+                lbl.textContent = field.label + ' ⓘ';
+
+                const inp = document.createElement('input');
+                inp.id = `cfg_${field.key}`;
+                inp.dataset.key = field.key;
+                inp.dataset.ftype = field.type;
+                if (field.type === 'checkbox') {
+                    inp.type = 'checkbox';
+                    inp.checked = !!current[field.key];
+                } else {
+                    inp.type = field.type === 'number' ? 'number' : (field.type === 'password' ? 'password' : 'text');
+                    inp.value = current[field.key] ?? '';
+                    inp.style.cssText = 'width:100%;box-sizing:border-box;padding:2px 6px;';
+                    if (field.type === 'number') inp.step = '1';
+                }
+
+                row.appendChild(lbl);
+                if (field.type === 'password') {
+                    const wrap = document.createElement('div');
+                    wrap.style.cssText = 'display:flex;align-items:center;gap:4px;';
+                    inp.style.cssText = 'flex:1;box-sizing:border-box;padding:2px 6px;';
+                    const eye = document.createElement('button');
+                    eye.type = 'button';
+                    eye.innerHTML = '<i class="fa-solid fa-eye"></i>';
+                    eye.title = 'Passwort anzeigen / verbergen';
+                    eye.style.cssText = 'background:none;border:1px solid #ccc;border-radius:3px;cursor:pointer;padding:1px 6px;';
+                    eye.addEventListener('click', () => {
+                        const visible = inp.type === 'text';
+                        inp.type = visible ? 'password' : 'text';
+                        eye.innerHTML = visible ? '<i class="fa-solid fa-eye"></i>' : '<i class="fa-solid fa-eye-slash"></i>';
                     });
-                    table.appendChild(row);
-                });
-            } else { //Data length == 0 - leere Rückgabe
-                const headerRow = document.createElement('tr');
-                const th = document.createElement('th');
-                th.textContent = "Leere Tabelle"
-                headerRow.appendChild(th);
-                table.appendChild(headerRow);
-            }
-        })
-        .catch(error => {
-            console.error(`Fehler beim Abrufen der ${titleName}-Daten:`, error);
+                    wrap.appendChild(inp);
+                    wrap.appendChild(eye);
+                    row.appendChild(wrap);
+                } else {
+                    row.appendChild(inp);
+                }
+                fs.appendChild(row);
+            });
+            form.appendChild(fs);
         });
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.textContent = 'Konfiguration speichern';
+        saveBtn.addEventListener('click', () => {
+            const payload = { action: 'save_config' };
+            form.querySelectorAll('input[data-key]').forEach(inp => {
+                if (inp.dataset.ftype === 'checkbox') {
+                    payload[inp.dataset.key] = inp.checked ? 1 : 0;
+                } else {
+                    const val = inp.value.trim();
+                    payload[inp.dataset.key] = inp.dataset.ftype === 'number' ? parseFloat(val) : val;
+                }
+            });
+            fetch('/admin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).then(r => r.text().then(text => showStatusMessage(text, r.ok)));
+        });
+        form.appendChild(saveBtn);
+        section.appendChild(form);
+    });
 }
 
 function downloadCSV(data, customHeaders = null) {
