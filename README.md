@@ -23,7 +23,8 @@ Die PHP/MySQL-Variante im Verzeichnis `php/` ist die aktuell favorisierte Betrie
 
 Voraussetzungen: Apache mit `mod_rewrite`, PHP und MySQL/MariaDB.
 
-* Das gesamte Projektverzeichnis hochladen (nicht nur `php/`), `php/` ist der Web-Root
+* Hochladen: `config.json`, `php/` (inkl. `.htaccess`), `static/` sowie aus `flask_templates/` die Dateien `main_v2.js`, `main_v3.js`, `view.js`, `view2.js`. Die Domain muss auf `php/` zeigen (Web-Root), damit `config.json` und `data/` nicht öffentlich erreichbar sind
+* PHP benötigt Schreibrecht im Projektverzeichnis (für den Ordner `data/` mit dem Log) und auf `config.json` (Konfiguration über den Admin-Bereich)
 * Beim Upload per FTP den **Binärmodus** verwenden und prüfen, ob alle Dateien vollständig angekommen sind (insbesondere `static/webfonts/` – fehlen diese, werden die Icons, z.B. Logout und Besen, nicht angezeigt)
 * Datenbank beim Hoster anlegen, Zugangsdaten in der `config.json` eintragen und die Seite aufrufen – die Tabellen und der Benutzer ``admin`` mit dem Passwort ``swim24`` werden automatisch angelegt
 
