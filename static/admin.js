@@ -1103,7 +1103,8 @@ function showChecksSection(prefill = {}) {
     });
     checkSection.appendChild(button);
     const info = document.createElement('span');
-    info.innerText = "Gibt Schwimmer aus, bei denen die Anzahlen in Actions nicht denen in der Schwimmer-Tabelle entspricht"
+    info.innerText = "Gibt Schwimmer aus, bei denen die Anzahlen in Actions nicht denen in der Schwimmer-Tabelle entspricht. "
+        + "„Übernehmen“ setzt die Bahnanzahl direkt in der Schwimmer-Tabelle auf den Wert aus den Actions – dabei wird kein Eintrag in Actions angelegt."
     checkSection.appendChild(info);
     let table = document.createElement('table');
     table.id = "checkAnzahlenTable";
@@ -1112,6 +1113,18 @@ function showChecksSection(prefill = {}) {
     let heading = document.createElement('h2');
     heading.innerText = "Korrektur-ADD";
     checkSection.appendChild(heading);
+
+    const corrInfo = document.createElement('p');
+    corrInfo.style.cssText = 'font-size:0.85rem;color:#444;max-width:760px;line-height:1.5;margin-top:0;';
+    corrInfo.innerHTML = `
+        Legt <strong>immer einen zusätzlichen ADD-Eintrag</strong> in den Actions an und ändert die Bahnanzahl des
+        Schwimmers um die angegebene Anzahl (negativ = abziehen, die Bahnanzahl wird nie kleiner als 0).
+        Der Schwimmer wird dabei auf die angegebene Bahn gesetzt; existiert die Nummer noch nicht, wird er angelegt.<br>
+        <strong>Bestehende Einträge werden nie überschrieben oder gelöscht</strong> – auch nicht mit manuellem Zeitstempel.
+        Der Zeitstempel legt nur fest, welchem Zeitpunkt (z.B. einer Spezialzeit) die Korrektur zugeordnet wird.
+        Gibt es bereits einen Eintrag mit genau gleichem Zeitstempel, gleicher Nummer, Anzahl, Bahn und gleichem Kommentar,
+        wird die Korrektur als Duplikat ignoriert (Status „existierte bereits“) – ein doppelt abgeschicktes Formular zählt so nicht doppelt.`;
+    checkSection.appendChild(corrInfo);
 
     const corrForm = document.createElement('div');
     corrForm.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px;';

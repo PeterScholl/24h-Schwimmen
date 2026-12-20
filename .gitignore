@@ -184,4 +184,5 @@ temp/
 
 # lokale Notizen
 OFFENE_PUNKTE.md
+scripts/deploy.sh
 UNTERSCHIEDE_ZU_MAIN.md
