@@ -100,14 +100,36 @@ Zum Beenden die Überschrift erneut anklicken oder die Seite neu laden.
 
 ### 7. Nach dem Test: Zurück in den Ausgangszustand
 
-Um nach einem Testlauf mit einem leeren Datenbestand zu starten:
+Um nach einem Testlauf oder vor einem neuen Event mit einem leeren Datenbestand zu starten:
+
+> **Wichtig:** Es genügt nicht, nur die Tabelle `actions` zu leeren. Die Bahnzahlen stehen in der Tabelle `schwimmer` (`bahnanzahl`, `strecke`) und blieben sonst erhalten – Ansichten zeigen dann alte Summen und die Checks-Seite meldet Abweichungen.
+
+**PHP/MySQL** (z. B. über phpMyAdmin im Backend des Hosters):
+
+1. Sichern: Admin-Bereich → SQL-Backup sowie [CSV-Export](#csv-export-der-schwimmerdaten-empfohlen).
+2. Tabellen in dieser Reihenfolge leeren (wegen der Fremdschlüssel; `TRUNCATE` funktioniert daher nicht):
+
+   ```sql
+   DELETE FROM actions;
+   -- neue Teilnehmer (danach CSV-Import):
+   DELETE FROM schwimmer;
+   -- ODER dieselben Teilnehmer behalten, nur Zählstände zurücksetzen:
+   -- UPDATE schwimmer SET bahnanzahl = 0, strecke = 0, auf_bahn = 0, aktiv = 0;
+   DELETE FROM clients;   -- optional, Benutzer bleiben erhalten
+   ```
+
+3. `startzeit` in der Konfiguration auf das neue Event setzen (Admin-Bereich → **Konfiguration**).
+4. Optional die Logdatei `data/serverlog_php.log` löschen.
+5. Erfassungsgeräte wie in Schritt 6 der lokalen Variante behandeln (siehe unten).
+
+**Python/SQLite lokal:**
 
 1. Server beenden.
 2. Die Datei `data.sqlite` löschen (oder umbenennen, falls man die Testdaten später noch braucht).
 3. Server neu starten — eine leere Datenbank mit dem Standard-`admin`-Benutzer wird automatisch angelegt.
 4. Schwimmer erneut importieren (Admin-Bereich → **Schwimmer → CSV-Import**).
 5. Benutzer erneut importieren oder anlegen (Admin-Bereich → **Benutzer**).
-6. Auf allen Erfassungsgeräten die Seite neu laden, damit auch der lokale Browser-Zustand (zwischengespeicherte Actions, Schwimmerliste) zurückgesetzt wird.
+6. Erfassungsgeräte: Vor dem Zurücksetzen sicherstellen, dass alle Geräte ihre Bahnen gesendet haben (keine ausstehenden Klicks, Senden-Zähler 0). Noch nicht gesendete Aktionen bleiben bis zu 24 Stunden im `localStorage` des Browsers erhalten – auch über Neuladen und Abmelden hinweg – und würden nach dem Zurücksetzen erneut übertragen und neu gezählt. Im Zweifel die Website-Daten im Browser des Geräts löschen. Danach die Seite neu laden, damit die Schwimmerliste neu vom Server geholt wird.
 
 Optional: Die Logdatei `data/serverlog.log` löschen, damit das Log beim Live-Betrieb sauber beginnt.
 
