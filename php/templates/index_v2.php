@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" type="text/css" media="screen" href="/main.css" />
   <link rel="stylesheet" href="/all.min.css" />
+  <script src="/fa-fallback.js" defer></script>
   <style>
     :root { --swimmer-card-width: calc(<?= (int)$card_font_size ?> * 40px); }
 

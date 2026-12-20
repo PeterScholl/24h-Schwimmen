@@ -7,6 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="stylesheet" href="/main.css" />
   <link rel="stylesheet" href="/all.min.css" />
+  <script src="/fa-fallback.js" defer></script>
   <style>
     #adminMenu ul li { padding: 8px 12px; cursor: pointer; transition: background-color 0.2s; }
     #adminMenu ul li:hover { background-color: #007acc; color: white; }

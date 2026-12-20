@@ -263,3 +263,15 @@ footer {
     margin: 0.5rem 0;
   }
 }
+
+/* Ersatz-Emojis, falls die Icon-Schrift (Font Awesome) nicht geladen werden konnte – siehe fa-fallback.js */
+html.no-fa .fa-solid {
+  font-family: system-ui, sans-serif;
+  font-weight: normal;
+}
+html.no-fa .fa-right-from-bracket::before { content: "🚪"; }
+html.no-fa .fa-download::before           { content: "💾"; }
+html.no-fa .fa-circle-info::before        { content: "ℹ️"; }
+html.no-fa .fa-broom::before              { content: "🧹"; }
+html.no-fa .fa-eye::before                { content: "👁"; }
+html.no-fa .fa-eye-slash::before          { content: "🙈"; }
