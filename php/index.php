@@ -339,6 +339,19 @@ function handle_admin(): void {
             Logger::info("{$ergebnis['deleted']} Clients vor $zeitpunkt gelöscht, {$ergebnis['kept']} wegen Verweisen behalten");
             json_response($ergebnis);
             return;
+        } elseif ($action === 'reset_event') {
+            $schwimmer_loeschen = ($data['schwimmer'] ?? '') === 'loeschen';
+            $clients_loeschen   = !empty($data['clients']);
+            $ergebnis = reset_fuer_neues_event($schwimmer_loeschen, $clients_loeschen, (int)($_SESSION['clientID'] ?? 0));
+            if ($ergebnis === null) {
+                Logger::error("Zurücksetzen für neues Event fehlgeschlagen – Rollback");
+                json_response(['error' => 'DB-Fehler beim Zurücksetzen, es wurde nichts geändert'], 500);
+                return;
+            }
+            Logger::info("Für neues Event zurückgesetzt von {$_SESSION['user']}: " . json_encode($ergebnis)
+                . " (Schwimmer " . ($schwimmer_loeschen ? 'gelöscht' : 'zurückgesetzt') . ")");
+            json_response($ergebnis);
+            return;
         } elseif ($action === 'get_table_swimmer') {
             Logger::info("Tabelle schwimmer wird abgerufen");
             json_response(liste_tabelle('schwimmer'));

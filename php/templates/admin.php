@@ -80,6 +80,7 @@
     <section id="view"   class="admin-section" style="display: none"></section>
     <section id="qr"     class="admin-section" style="display: none"></section>
     <section id="swimmerlog" class="admin-section" style="display: none"></section>
+    <section id="reset"      class="admin-section" style="display: none"></section>
 
     <section id="adduser" class="admin-section">
       <h2>Benutzer anlegen</h2>

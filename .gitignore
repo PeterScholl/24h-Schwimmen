@@ -181,3 +181,7 @@ data.json
 proofOfConcept
 mydata.sqlite
 temp/
+
+# lokale Notizen
+OFFENE_PUNKTE.md
+UNTERSCHIEDE_ZU_MAIN.md

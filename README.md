@@ -104,7 +104,9 @@ Um nach einem Testlauf oder vor einem neuen Event mit einem leeren Datenbestand 
 
 > **Wichtig:** Es genügt nicht, nur die Tabelle `actions` zu leeren. Die Bahnzahlen stehen in der Tabelle `schwimmer` (`bahnanzahl`, `strecke`) und blieben sonst erhalten – Ansichten zeigen dann alte Summen und die Checks-Seite meldet Abweichungen.
 
-**PHP/MySQL** (z. B. über phpMyAdmin im Backend des Hosters):
+**Am einfachsten:** Admin-Bereich → Menü (☰) → **Für neues Event zurücksetzen**. Dort wählt man, ob die Schwimmer gelöscht oder nur ihre Bahnzahlen auf 0 gesetzt werden und ob Clients gelöscht werden. Alles läuft in einer Transaktion, Benutzer bleiben erhalten. Zur Bestätigung muss `ZURÜCKSETZEN` eingegeben werden. Die Hinweise unten zur Sicherung, zur `startzeit` und zu den Erfassungsgeräten gelten trotzdem.
+
+**PHP/MySQL von Hand** (z. B. über phpMyAdmin im Backend des Hosters):
 
 1. Sichern: Admin-Bereich → SQL-Backup sowie [CSV-Export](#csv-export-der-schwimmerdaten-empfohlen).
 2. Tabellen in dieser Reihenfolge leeren (wegen der Fremdschlüssel; `TRUNCATE` funktioniert daher nicht):

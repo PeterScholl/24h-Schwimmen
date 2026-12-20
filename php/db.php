@@ -295,6 +295,34 @@ function loesche_clients_vor(string $zeitpunkt, int $ausser_client_id): ?array {
     return ['deleted' => $geloescht, 'kept' => (int)$row['n'] - $geloescht];
 }
 
+// Setzt die Datenbank für ein neues Event zurück (Benutzer bleiben erhalten), alles in einer Transaktion.
+// Gibt die Anzahl betroffener Zeilen je Tabelle zurück oder null bei DB-Fehler (dann wird zurückgerollt).
+function reset_fuer_neues_event(bool $schwimmer_loeschen, bool $clients_loeschen, int $ausser_client_id): ?array {
+    $db = getDb();
+    $schritte = [
+        'actions'   => ["DELETE FROM actions", []],
+        'schwimmer' => [$schwimmer_loeschen
+            ? "DELETE FROM schwimmer"
+            : "UPDATE schwimmer SET bahnanzahl = 0, strecke = 0, auf_bahn = 0, aktiv = 0", []],
+    ];
+    if ($clients_loeschen) {
+        $schritte['clients'] = ["DELETE FROM clients WHERE id <> ?
+            AND NOT EXISTS (SELECT 1 FROM schwimmer s WHERE s.erstellt_von_client_id = clients.id)", [$ausser_client_id]];
+    }
+    $ergebnis = ['actions' => 0, 'schwimmer' => 0, 'clients' => 0];
+    $db->setBegin(true);
+    foreach ($schritte as $tabelle => [$query, $params]) {
+        $stmt = $db->execute($query, $params);
+        if ($stmt === null) {
+            $db->rollback();
+            return null;
+        }
+        $ergebnis[$tabelle] = $stmt->rowCount();
+    }
+    $db->setBegin(false);
+    return $ergebnis;
+}
+
 // ========================
 // Benutzer
 // ========================

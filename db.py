@@ -529,6 +529,35 @@ def delete_clients_before(zeitpunkt, ausser_client_id=0):
     geloescht = cursor.rowcount
     return {'deleted': geloescht, 'kept': row['n'] - geloescht}
 
+def reset_fuer_neues_event(schwimmer_loeschen, clients_loeschen, ausser_client_id=0):
+    """
+    Setzt die Datenbank für ein neues Event zurück (Benutzer bleiben erhalten), alles in einer Transaktion.
+    Gibt die Anzahl betroffener Zeilen je Tabelle zurück oder None bei DB-Fehler (dann wird zurückgerollt).
+    """
+    schritte = [
+        ('actions', "DELETE FROM actions", ()),
+        ('schwimmer', "DELETE FROM schwimmer" if schwimmer_loeschen
+            else "UPDATE schwimmer SET bahnanzahl = 0, strecke = 0, auf_bahn = 0, aktiv = 0", ()),
+    ]
+    if clients_loeschen:
+        schritte.append(('clients', '''
+            DELETE FROM clients WHERE id <> ?
+               AND NOT EXISTS (SELECT 1 FROM schwimmer s WHERE s.erstellt_von_client_id = clients.id)
+        ''', (ausser_client_id,)))
+    ergebnis = {'actions': 0, 'schwimmer': 0, 'clients': 0}
+    instance = _local.instance
+    instance.setBegin(True)
+    for tabelle, query, params in schritte:
+        cursor = instance.execute(query, params)
+        if cursor is None:
+            if instance.conn is not None:
+                instance.conn.rollback()
+            instance.begin = False
+            return None
+        ergebnis[tabelle] = cursor.rowcount
+    instance.setBegin(False)
+    return ergebnis
+
 #========================
 #    Abschnitt: Benutzer
 #======================== 

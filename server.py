@@ -263,6 +263,16 @@ def admin():
                 return jsonify({'error': 'DB-Fehler beim Löschen'}), 500
             logging.info(f"{ergebnis['deleted']} Clients vor {zeitpunkt} gelöscht, {ergebnis['kept']} wegen Verweisen behalten")
             return jsonify(ergebnis), 200
+        elif action == 'reset_event':
+            schwimmer_loeschen = data.get('schwimmer') == 'loeschen'
+            clients_loeschen = bool(data.get('clients'))
+            ergebnis = db.reset_fuer_neues_event(schwimmer_loeschen, clients_loeschen, session.get('clientID', 0))
+            if ergebnis is None:
+                logging.error("Zurücksetzen für neues Event fehlgeschlagen – Rollback")
+                return jsonify({'error': 'DB-Fehler beim Zurücksetzen, es wurde nichts geändert'}), 500
+            logging.info(f"Für neues Event zurückgesetzt von {session.get('user')}: {ergebnis} "
+                         f"(Schwimmer {'gelöscht' if schwimmer_loeschen else 'zurückgesetzt'})")
+            return jsonify(ergebnis), 200
         elif action == 'get_table_swimmer':
             logging.info("Tabelle swimmer wird abgerufen")
             #print(db.liste_tabelle('schwimmer'))

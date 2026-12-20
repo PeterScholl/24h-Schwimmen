@@ -99,6 +99,11 @@ function initAdminMenu() {
     li.innerText = "QR - Code";
     li.addEventListener('click', () => showQRSection());
     adminMenuUL.appendChild(li);
+    li = document.createElement('li');
+    li.innerText = "Für neues Event zurücksetzen";
+    li.style.color = '#c62828';
+    li.addEventListener('click', () => showResetSection());
+    adminMenuUL.appendChild(li);
 }
 
 function showSection(id) {
@@ -1800,6 +1805,77 @@ function renderSchwimmerLog(data, resultDiv) {
 
     table.appendChild(tbody);
     resultDiv.appendChild(table);
+}
+
+// ************ Für neues Event zurücksetzen *****************
+const RESET_BESTAETIGUNG = 'ZURÜCKSETZEN';
+
+function showResetSection() {
+    showSection('reset');
+    const section = document.getElementById('reset');
+    section.innerHTML = `
+        <h2 style="color:#c62828">Für neues Event zurücksetzen</h2>
+        <div style="max-width:640px">
+          <p>Löscht <b>alle Aktionen</b> und setzt die Schwimmer zurück. Benutzer bleiben erhalten.
+             Dieser Schritt kann nicht rückgängig gemacht werden.</p>
+          <p><b>Vorher:</b></p>
+          <ul>
+            <li>Daten sichern: <button type="button" id="resetBackupBtn">SQL-Backup herunterladen</button>
+                und ggf. CSV-Export der Schwimmer</li>
+            <li>Sicherstellen, dass alle Erfassungsgeräte ihre Bahnen gesendet haben. Ungesendete Bahnen
+                bleiben bis zu 24&nbsp;h im Browser gespeichert und würden nach dem Zurücksetzen neu gezählt.</li>
+          </ul>
+          <fieldset style="margin-bottom:12px;border:1px solid #ccc;border-radius:4px;padding:10px 14px">
+            <legend style="font-weight:bold;padding:0 6px">Schwimmer</legend>
+            <label><input type="radio" name="resetSchwimmer" value="zuruecksetzen" checked>
+              Teilnehmer behalten, nur Bahnzahlen auf 0 setzen</label><br>
+            <label><input type="radio" name="resetSchwimmer" value="loeschen">
+              Alle Schwimmer löschen (danach neu importieren)</label>
+          </fieldset>
+          <label><input type="checkbox" id="resetClients" checked>
+            Clients löschen (der eigene Client und Clients, die Schwimmer angelegt haben, bleiben erhalten)</label>
+          <p>Zur Bestätigung <b>${RESET_BESTAETIGUNG}</b> eingeben:<br>
+            <input type="text" id="resetBestaetigung" autocomplete="off" style="margin-top:4px">
+            <button type="button" id="resetAusfuehrenBtn" disabled
+              style="background:#c62828;color:white;border:none;border-radius:4px;padding:6px 12px;cursor:pointer">
+              Jetzt zurücksetzen</button>
+          </p>
+          <p style="color:#555;font-size:0.9em">Danach die <b>Startzeit</b> unter Konfiguration auf das neue Event setzen.</p>
+        </div>`;
+
+    document.getElementById('resetBackupBtn').addEventListener('click', () => window.open('/backupsql'));
+    const eingabe = document.getElementById('resetBestaetigung');
+    const ausfuehrenBtn = document.getElementById('resetAusfuehrenBtn');
+    eingabe.addEventListener('input', () => {
+        ausfuehrenBtn.disabled = eingabe.value.trim() !== RESET_BESTAETIGUNG;
+    });
+
+    ausfuehrenBtn.addEventListener('click', () => {
+        const schwimmer = section.querySelector('input[name="resetSchwimmer"]:checked').value;
+        const clients = document.getElementById('resetClients').checked;
+        ausfuehrenBtn.disabled = true;
+        fetch('/admin', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'reset_event', schwimmer, clients })
+        })
+        .then(r => r.json())
+        .then(result => {
+            if (result.error) {
+                showStatusMessage(`Fehler: ${result.error}`, false);
+                ausfuehrenBtn.disabled = false;
+                return;
+            }
+            const schwimmerText = schwimmer === 'loeschen' ? 'gelöscht' : 'zurückgesetzt';
+            showStatusMessage(`Zurückgesetzt: ${result.actions} Aktionen gelöscht, `
+                + `${result.schwimmer} Schwimmer ${schwimmerText}, ${result.clients} Clients gelöscht`);
+            eingabe.value = '';
+        })
+        .catch(err => {
+            showStatusMessage(`Fehler: ${err}`, false);
+            ausfuehrenBtn.disabled = false;
+        });
+    });
 }
 
 //Navigationsleiste initialisieren
