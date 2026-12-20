@@ -959,6 +959,8 @@ function renderActionsTable({ data, total, page, limit }) {
         });
         if (hasReset) {
             const th = document.createElement('th');
+            th.textContent = 'Aktion';
+            th.title = 'Bei „Bahnanzahl reset“-Einträgen kann hier ein Korrektureintrag zur Rücknahme erstellt werden';
             headerRow.appendChild(th);
         }
         table.appendChild(headerRow);
